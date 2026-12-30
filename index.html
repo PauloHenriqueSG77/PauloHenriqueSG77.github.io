@@ -11,7 +11,8 @@
 body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
 html{scroll-behavior:smooth}
 .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
-.navbar{position:fixed;inset:0 0 auto;z-index:1000;background:rgba(16,14,20,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.navbar{position:fixed;inset:0 0 auto;z-index:1000;background:rgba(16,14,20,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);transform:translateY(0);transition:transform .35s ease;will-change:transform}
+.navbar.navbar-hidden{transform:translateY(-110%)}
 .nav-inner{max-width:1080px;min-height:64px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:24px}
 .brand{color:var(--text);font-size:1.15rem;font-weight:900;text-decoration:none;white-space:nowrap}
 .brand span{color:var(--orange)}
@@ -28,7 +29,7 @@ header{padding:136px 0 48px;text-align:center;background:radial-gradient(800px 4
 .nav-links.open{display:flex}
 .nav-links a{padding:12px 14px}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.navbar{transition:none}}
 h1{font-size:clamp(2.4rem,7vw,4.2rem);line-height:1.05;font-weight:900}
 h1 .hl{color:var(--orange)}
 .role{font-size:clamp(1.05rem,3vw,1.35rem);color:var(--muted);margin-top:14px}
@@ -311,11 +312,17 @@ footer a{color:var(--orange);text-decoration:none;font-weight:600}
 </div></footer>
 <script>
 (function () {
+  var navbar = document.querySelector('.navbar');
   var button = document.querySelector('.menu-button');
   var menu = document.getElementById('menu-principal');
-  if (!button || !menu) return;
+  if (!navbar || !button || !menu) return;
+
+  function showNavbar() {
+    navbar.classList.remove('navbar-hidden');
+  }
 
   function setMenu(open) {
+    if (open) showNavbar();
     menu.classList.toggle('open', open);
     button.setAttribute('aria-expanded', String(open));
     button.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
@@ -336,6 +343,38 @@ footer a{color:var(--orange);text-decoration:none;font-weight:600}
   window.addEventListener('resize', function () {
     if (window.innerWidth > 860) setMenu(false);
   });
+
+  var lastScrollY = Math.max(window.scrollY, 0);
+  var scrollTicking = false;
+
+  function updateNavbarOnScroll() {
+    var currentScrollY = Math.max(window.scrollY, 0);
+    var delta = currentScrollY - lastScrollY;
+
+    if (currentScrollY <= 8 || menu.classList.contains('open') || navbar.contains(document.activeElement)) {
+      showNavbar();
+    } else if (Math.abs(delta) >= 6) {
+      if (delta < 0) {
+        navbar.classList.add('navbar-hidden');
+      } else {
+        showNavbar();
+      }
+    }
+
+    if (Math.abs(delta) >= 6 || currentScrollY <= 8) {
+      lastScrollY = currentScrollY;
+    }
+    scrollTicking = false;
+  }
+
+  window.addEventListener('scroll', function () {
+    if (!scrollTicking) {
+      scrollTicking = true;
+      window.requestAnimationFrame(updateNavbarOnScroll);
+    }
+  }, { passive: true });
+
+  navbar.addEventListener('focusin', showNavbar);
 })();
 </script>
 </body>
