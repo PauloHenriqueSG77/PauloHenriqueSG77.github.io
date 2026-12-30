@@ -27,6 +27,7 @@ footer{padding:32px 0 48px;text-align:center;color:var(--muted);position:relativ
 </div></header>
 <main><div class="wrap">
 <nav><strong>Posts</strong><ul>
+<li><a href="#webhook-idempotente-processar-uma-vez-so-mesmo-com-reenvio">Webhook idempotente: processar uma vez só, mesmo com reenvio</a></li>
 <li><a href="#blog-no-ar-site-publico-painel-local">Blog no ar: site público, painel local</a></li>
 <li><a href="#meus-criterios-codigo-limpo-e-seguranca">Meus critérios: código limpo e segurança</a></li>
 <li><a href="#loja-virtual-com-estoque-que-nunca-fica-negativo">Loja virtual com estoque que nunca fica negativo</a></li>
@@ -38,6 +39,12 @@ footer{padding:32px 0 48px;text-align:center;color:var(--muted);position:relativ
 <li><a href="#operacao-olist-atrasos-receita-e-avaliacoes">Operação Olist: atrasos, receita e avaliações</a></li>
 <li><a href="#bem-vindo-ao-meu-blog">Bem-vindo ao meu blog</a></li>
 </ul></nav>
+<article class="card" id="webhook-idempotente-processar-uma-vez-so-mesmo-com-reenvio">
+<h2>Webhook idempotente: processar uma vez só, mesmo com reenvio</h2>
+<p>Gateway de pagamento reenvia webhook quando a resposta demora. Se o receptor processa de novo, o mesmo pedido pago baixa estoque duas vezes.</p>
+<p>Construí um receptor que processa cada evento uma única vez: assinatura HMAC com segredo só no ambiente do servidor, timestamp com tolerância de cinco minutos contra replay, e idempotência por event id único no banco, na mesma transação do efeito. Reenvio idêntico responde duplicate sem reprocessar; mesmo id com payload diferente responde 409 e nunca sobrescreve.</p>
+<p>Dez entregas simultâneas do mesmo evento resultam em um processamento só. Testes 10/10, incluindo assinatura errada, replay antigo e flood. Limite honesto: roda local, sem deploy público; em produção seria atrás de HTTPS.</p>
+</article>
 <article class="card" id="blog-no-ar-site-publico-painel-local">
 <h2>Blog no ar: site público, painel local</h2>
 <p>O blog agora tem endereço público funcionando: paulohenriquesg77.github.io/blog/. Os posts são gerados como página estática e hospedados de graça no GitHub Pages, sem cartão e sem servidor ligado cobrando por hora.</p>
