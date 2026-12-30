@@ -4,23 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
-<title>Loja Virtual (demo) — Paulo H ツ</title>
-<meta name="description" content="Demo hospedada da loja virtual de Paulo Henrique: catálogo, carrinho e checkout de teste, sem cartão real. Estoque e pedidos ficam só neste navegador.">
+<title>Oguro Shop — Paulo H ツ</title>
+<meta name="description" content="Oguro Shop, demo hospedada da loja virtual de Paulo Henrique: catálogo, carrinho e checkout de teste, sem cartão real. Estoque e pedidos ficam só neste navegador.">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <header>
   <nav aria-label="Navegação">
-    <a class="brand" href="../">Paulo H <span>ツ</span></a>
+    <a class="brand" href="./">Oguro <span>Shop</span></a>
     <span class="nav-links">
       <a href="../">Portfólio</a>
       <a href="../blog/">Blog</a>
       <a href="https://github.com/PauloHenriqueSG77/loja-virtual">Código no GitHub</a>
+      <button id="info-open" type="button" class="ghost nav-btn">Informações importantes</button>
     </span>
   </nav>
-  <h1>Loja Virtual <span class="badge">demo hospedada</span></h1>
-  <p class="sub">Catálogo, carrinho e checkout de teste. <strong>Nenhum cartão real é pedido ou processado.</strong></p>
-  <p class="limit"><strong>Limite honesto:</strong> esta página roda só no seu navegador. Estoque e pedidos ficam salvos neste aparelho (localStorage), não há servidor, entrega nem compra de verdade. A loja completa — Node.js, SQLite e estoque transacional que nunca fica negativo — está no <a href="https://github.com/PauloHenriqueSG77/loja-virtual">repositório</a> e roda local.</p>
 </header>
 <main>
   <section aria-labelledby="produtos-titulo">
@@ -63,6 +61,11 @@
   <p>Demo local de estudo — sem venda real. <a href="../">Voltar ao portfólio</a></p>
   <span class="oguro">oguro</span>
 </footer>
+<dialog id="info-dialog" aria-labelledby="info-titulo">
+  <h2 id="info-titulo">Informações importantes</h2>
+  <p><strong>Limite honesto:</strong> esta página roda só no seu navegador. Estoque e pedidos ficam salvos neste aparelho (localStorage), não há servidor, entrega nem compra de verdade. <strong>Nenhum cartão real é pedido ou processado</strong> — o checkout é só de teste. A loja completa — Node.js, SQLite e estoque transacional que nunca fica negativo — está no <a href="https://github.com/PauloHenriqueSG77/loja-virtual">repositório</a> e roda local.</p>
+  <button id="info-close" type="button">Fechar</button>
+</dialog>
 <script src="app.js"></script>
 </body>
 </html>

@@ -187,3 +187,10 @@ el('reset').addEventListener('click', () => {
 el('search').addEventListener('input', renderProducts);
 el('category').addEventListener('change', renderProducts);
 renderAll();
+
+const infoDialog = el('info-dialog');
+el('info-open').addEventListener('click', () => infoDialog.showModal());
+el('info-close').addEventListener('click', () => infoDialog.close());
+infoDialog.addEventListener('click', (event) => {
+  if (event.target === infoDialog) infoDialog.close();
+});
