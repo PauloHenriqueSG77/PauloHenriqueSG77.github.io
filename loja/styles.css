@@ -58,7 +58,8 @@ dialog strong{color:var(--text)}
 .page-btn{padding:8px 14px;min-width:42px}
 .page-btn.current{background:linear-gradient(90deg,var(--orange),var(--red));color:#fff;border:0}
 
-/* Fogos acima dos fundos opacos (body/cards), abaixo do modal, sem capturar clique. */
-#celebration{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:3;opacity:.95;mix-blend-mode:screen}
+/* Fogos entre o fundo da página e o conteúdo: visíveis nas margens e nos espaços,
+   mas atrás de header/main/footer — nunca sobre cards ou texto, sem capturar clique. */
+#celebration{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:0;opacity:.9}
 header,main,footer{position:relative;z-index:1}
 dialog{z-index:4}

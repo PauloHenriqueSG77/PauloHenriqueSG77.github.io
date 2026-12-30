@@ -235,13 +235,20 @@ infoDialog.addEventListener('click', (event) => {
   if (event.target === infoDialog) infoDialog.close();
 });
 
-// Ano Novo: fogos leves sobre os fundos, sem capturar clique. Começa desligado só se o
-// sistema pede menos movimento; o botão Fogos na navbar liga/desliga na hora.
+// Ano Novo: fogos leves atrás dos cards (canvas z-index 0, conteúdo z-index 1), sem
+// capturar clique. Começa desligado só se o sistema pede menos movimento e a pessoa
+// nunca escolheu; se ela ligar no botão Fogos, a escolha fica salva neste navegador e
+// continua ligada nas próximas visitas, mesmo com prefers-reduced-motion.
 (function celebration() {
   const canvas = el('celebration');
   const toggle = el('fireworks-toggle');
   if (!canvas) return;
-  let enabled = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const STORAGE_KEY = 'oguro-shop-fireworks';
+  let saved = null;
+  try { saved = window.localStorage.getItem(STORAGE_KEY); } catch (e) { saved = null; }
+  let enabled = saved !== null
+    ? saved === 'on'
+    : !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ctx = canvas.getContext('2d');
   const colors = ['#F97316', '#DC2626', '#FACC15', '#A78BFA', '#34D399', '#22D3EE', '#F472B6', '#FFFFFF'];
   let particles = [];
@@ -318,6 +325,7 @@ infoDialog.addEventListener('click', (event) => {
   }
   if (toggle) toggle.addEventListener('click', () => {
     enabled = !enabled;
+    try { window.localStorage.setItem(STORAGE_KEY, enabled ? 'on' : 'off'); } catch (e) { /* sem armazenamento, vale só nesta visita */ }
     syncToggle();
     if (enabled) start(); else stop();
   });
