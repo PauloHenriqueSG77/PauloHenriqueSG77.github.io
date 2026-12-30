@@ -14,7 +14,6 @@ const onlineCountEl = document.querySelector('#online-count');
 const messagesEl = document.querySelector('#messages');
 const textInput = document.querySelector('#text');
 const sendButton = document.querySelector('#send');
-const profileListEl = document.querySelector('#profile-list');
 const simulatedOnlineEl = document.querySelector('#simulated-online');
 const simulatedRepliesInput = document.querySelector('#simulated-replies');
 const regNameInput = document.querySelector('#reg-name');
@@ -33,46 +32,21 @@ const toastsEl = document.querySelector('#toasts');
 // Perfis fictícios de teste: não são pessoas reais, não têm senha nem
 // conta. Servem para entrar rápido e ver a demo funcionando sozinho.
 const TEST_PROFILES = [
-  { name: 'Ana (teste)', room: 'dados', role: 'Analista de dados fictícia', bio: 'SQL, Power BI e café — digo, chá.', status: 'online' },
-  { name: 'Elisa (teste)', room: 'dados', role: 'Analista fictícia', bio: 'Excel avançado e planilha organizada.', status: 'online' },
-  { name: 'Bruno (teste)', room: 'java', role: 'Dev backend fictício', bio: 'Java 21 e Spring Boot.', status: 'online' },
-  { name: 'Gabi (teste)', room: 'java', role: 'Dev fictícia', bio: 'API REST e testes automatizados.', status: 'ausente' },
   { name: 'Carla (teste)', room: 'geral', role: 'Logística fictícia', bio: 'Almoxarifado e operação.', status: 'online' },
   { name: 'Felipe (teste)', room: 'geral', role: 'Suporte fictício', bio: 'Atendimento e organização.', status: 'online' },
-  { name: 'Diego (teste)', room: 'estudos', role: 'Estudante fictício', bio: 'Inglês 25 minutos por dia.', status: 'online' },
-  { name: 'Heitor (teste)', room: 'estudos', role: 'Estudante fictício', bio: 'Programação um projeto de cada vez.', status: 'ausente' },
 ];
 
 // Mensagens de exemplo por sala, sempre marcadas como exemplo na tela.
 const SEED_MESSAGES = {
   geral: [
-    ['Carla (teste)', 'Bom dia! Esta é uma mensagem de exemplo da sala geral.'],
-    ['Felipe (teste)', 'Oi, Carla (teste). Aqui dá para testar a conversa sem outra pessoa.'],
-    ['Carla (teste)', 'Isso. E abrindo outra aba, a conversa entre abas é de verdade.'],
-  ],
-  dados: [
-    ['Ana (teste)', 'Exemplo: conferi o atraso da Olist em SQL e Pandas, bateu 6,77%.'],
-    ['Elisa (teste)', 'Boa. Número conferido em duas ferramentas é outra conversa com o gestor.'],
-    ['Ana (teste)', 'E o RFM mostrou recompra de só 3%. Reativar vem antes de caçar cliente novo.'],
-  ],
-  java: [
-    ['Bruno (teste)', 'Exemplo: saída simultânea de estoque precisa de UPDATE atômico.'],
-    ['Gabi (teste)', 'E teste de concorrência para provar que o saldo nunca fica negativo.'],
-    ['Bruno (teste)', 'Exato. Sem teste, é só opinião.'],
-  ],
-  estudos: [
-    ['Diego (teste)', 'Exemplo: hoje foram 25 minutos de inglês, sem roubar o foco do portfólio.'],
-    ['Heitor (teste)', 'Constância pequena ganha de maratona rara.'],
-    ['Diego (teste)', 'Um passo pequeno combinado, todo dia.'],
+    ['Carla (teste)', 'Oi! Somos os dois perfis fictícios online para você testar.'],
+    ['Felipe (teste)', 'Entre com seu apelido e mande uma mensagem.'],
   ],
 };
 
 // Respostas automáticas dos perfis fictícios (só nesta aba, marcadas teste).
 const SIMULATED_REPLIES = {
   geral: ['Recebido! (resposta simulada de perfil de teste)', 'Boa, a demo está respondendo. Abra outra aba para conversa real entre abas.'],
-  dados: ['Anotado! (resposta simulada) Conferiu esse número em outra ferramenta?', 'Boa. (resposta simulada) E qual é a recomendação a partir desse dado?'],
-  java: ['Recebido! (resposta simulada) Isso tem teste cobrindo?', 'Boa. (resposta simulada) Estoque nunca negativo, nem com saída simultânea.'],
-  estudos: ['Boa! (resposta simulada) Um passo de cada vez.', 'Anotado. (resposta simulada) Constância vence intensidade.'],
 };
 
 const tabId = Math.random().toString(36).slice(2) + Date.now().toString(36);
@@ -156,57 +130,6 @@ function profilesInRoom(room) {
   return TEST_PROFILES.filter((profile) => profile.room === room);
 }
 
-function renderProfiles() {
-  profileListEl.replaceChildren();
-  for (const profile of TEST_PROFILES) {
-    const card = document.createElement('article');
-    card.className = 'profile-card';
-    if (joined && myName === profile.name && myRoom === profile.room) card.classList.add('selected');
-
-    const top = document.createElement('div');
-    top.className = 'profile-top';
-    const avatar = document.createElement('span');
-    avatar.className = 'avatar';
-    avatar.setAttribute('aria-hidden', 'true');
-    avatar.textContent = profile.name.charAt(0);
-    const heading = document.createElement('div');
-    const name = document.createElement('strong');
-    name.textContent = profile.name;
-    const role = document.createElement('span');
-    role.className = 'profile-role';
-    role.textContent = profile.role;
-    heading.append(name, role);
-    top.append(avatar, heading);
-
-    const meta = document.createElement('p');
-    meta.className = 'profile-meta';
-    const dot = document.createElement('span');
-    dot.className = profile.status === 'online' ? 'dot online' : 'dot away';
-    dot.setAttribute('aria-hidden', 'true');
-    meta.append(dot, document.createTextNode(
-      `${profile.status === 'online' ? 'Online' : 'Ausente'} (simulado) · sala ${profile.room}`,
-    ));
-
-    const bio = document.createElement('p');
-    bio.className = 'profile-bio';
-    bio.textContent = profile.bio;
-
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'profile-join';
-    button.textContent = `Entrar como ${profile.name.split(' ')[0]}`;
-    button.setAttribute('aria-label', `Entrar rápido como ${profile.name}, perfil fictício de teste, na sala ${profile.room}`);
-    button.addEventListener('click', () => {
-      nameInput.value = profile.name;
-      roomInput.value = profile.room;
-      join();
-    });
-
-    card.append(top, meta, bio, button);
-    profileListEl.append(card);
-  }
-}
-
 function renderSimulatedPresence(room) {
   simulatedOnlineEl.replaceChildren();
   const profiles = profilesInRoom(room);
@@ -219,8 +142,20 @@ function renderSimulatedPresence(room) {
   }
   for (const profile of profiles) {
     const item = document.createElement('li');
-    item.className = profile.status === 'online' ? 'simulated is-online' : 'simulated is-away';
-    item.textContent = `${profile.name} — ${profile.status} (fictício)`;
+    item.className = 'simulated is-online';
+    const label = document.createElement('span');
+    label.textContent = `${profile.name} — online (fictício)`;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'profile-quick';
+    button.textContent = 'Entrar como';
+    button.setAttribute('aria-label', `Entrar rápido como ${profile.name}, perfil fictício de teste`);
+    button.addEventListener('click', () => {
+      nameInput.value = profile.name;
+      roomInput.value = profile.room;
+      join();
+    });
+    item.append(label, button);
     simulatedOnlineEl.append(item);
   }
 }
@@ -235,7 +170,7 @@ function previewRoom(room) {
   renderSimulatedPresence(room);
   if (joined) return;
   messagesEl.replaceChildren();
-  addSystem(`Prévia da sala ${room}: mensagens de exemplo dos perfis fictícios de teste.`);
+  addSystem(`Sala ${room} · mensagens de exemplo dos perfis fictícios.`);
   renderSeedMessages(room);
 }
 
@@ -575,16 +510,15 @@ function join() {
   channel.addEventListener('message', (event) => handleEvent(event.data));
 
   messagesEl.replaceChildren();
-  addSystem(`Você entrou na sala ${room} como ${name}. Mensagens marcadas “exemplo” são dos perfis fictícios de teste; abra outra aba para conversa real entre abas.`);
+  addSystem(`Você entrou na sala ${room} como ${name}.`);
   renderSeedMessages(room);
   for (const message of loadHistory(room)) {
     if (validText(message.name, 30) && validText(message.text, 500)) addMessage(message);
   }
   renderOnline();
   renderSimulatedPresence(room);
-  renderProfiles();
   renderLocalProfiles();
-  setStatus(`Na sala “${room}” como ${name} (demo entre abas deste navegador; perfis de teste são fictícios).`);
+  setStatus(`Na sala “${room}” como ${name}.`);
   setComposerEnabled(true);
   announce('presence');
   heartbeat = setInterval(() => { announce('presence'); renderOnline(); }, 2000);
@@ -635,9 +569,16 @@ alertNotifyButton.addEventListener('click', async () => {
   }
 });
 
+for (const [buttonId, dialogId] of [['open-register', 'register-dialog'], ['open-info', 'info-dialog']]) {
+  const button = document.querySelector(`#${buttonId}`);
+  const dialog = document.querySelector(`#${dialogId}`);
+  button.addEventListener('click', () => dialog.showModal());
+  dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+}
+
 loadAlertSettings();
 updateAlertStatus();
-renderProfiles();
 renderLocalProfiles();
 previewRoom(roomInput.value.trim().toLowerCase() || 'geral');
 startRoomMonitors();

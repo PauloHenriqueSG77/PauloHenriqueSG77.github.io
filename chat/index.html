@@ -4,72 +4,25 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Chat em tempo real — demo · Paulo Henrique ツ</title>
-<meta name="description" content="Demo hospedada do chat com salas de Paulo Henrique: conversa entre abas do mesmo navegador. A versão multiusuário real roda no servidor Node do repositório.">
+<meta name="description" content="Demo hospedada do chat com salas de Paulo Henrique: conversa entre abas do mesmo navegador.">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<nav class="navbar" aria-label="Navegação do chat">
+  <a class="brand" href="../">Paulo H ツ</a>
+  <div class="nav-actions">
+    <button id="open-register" type="button">Cadastro</button>
+    <button id="open-info" type="button" class="nav-secondary">Informações importantes</button>
+  </div>
+</nav>
+
 <main class="layout">
-  <header>
-    <p class="tag">Demo hospedada · Salas · Online</p>
+  <header class="hero">
     <h1>Chat em tempo real</h1>
-    <p class="sub"><strong>Demo local honesta:</strong> esta página conversa entre <strong>abas do mesmo navegador</strong> (abra em duas abas, entre na mesma sala com apelidos diferentes). Pessoas em outros aparelhos não se veem aqui — a versão multiusuário real é o servidor WebSocket do <a href="https://github.com/PauloHenriqueSG77/chat-tempo-real">repositório no GitHub</a>, que roda local sem custo. O cadastro abaixo é <strong>só local, neste navegador</strong>: apelido não é identidade, não use senha de verdade nem compartilhe dados sensíveis.</p>
-    <nav class="section-nav" aria-label="Seções da demo">
-      <a href="#perfis">Perfis de teste</a>
-      <a href="#cadastro">Criar cadastro</a>
-      <a href="#alertas">Alertas</a>
-      <a href="#sala">Sala</a>
-    </nav>
+    <p>Escolha um apelido, entre na sala e converse.</p>
   </header>
 
   <div id="toasts" class="toasts" aria-live="polite" aria-label="Alertas do chat"></div>
-
-  <section class="profiles" id="perfis" aria-label="Perfis de teste cadastrados">
-    <div class="profiles-head">
-      <h2>Perfis de teste já cadastrados</h2>
-      <p><strong>Todos fictícios</strong>, criados só para testar a demo: não são pessoas reais, não têm senha e a presença deles é simulada. Clique em um perfil para entrar rápido na sala dele — ou use seu próprio apelido abaixo.</p>
-    </div>
-    <div id="profile-list" class="profile-grid"></div>
-  </section>
-
-  <section class="panel" id="cadastro" aria-label="Criar cadastro local">
-    <div class="profiles-head">
-      <h2>Criar cadastro (local)</h2>
-      <p>Cadastro <strong>só neste navegador</strong> (localStorage), para entrar rápido depois. Não vai para servidor nenhum e não existe em outro aparelho. Senha é <strong>opcional e só de demonstração</strong>: se preencher, guardamos apenas o hash com salt (SHA-256) aqui no navegador, nunca o texto — mesmo assim, <strong>não use uma senha real</strong>.</p>
-    </div>
-    <div class="form-grid">
-      <label>Nome do cadastro
-        <input id="reg-name" type="text" maxlength="30" autocomplete="nickname" placeholder="Ex.: Paulo">
-      </label>
-      <label>Sala favorita
-        <input id="reg-room" type="text" maxlength="30" value="geral" list="rooms">
-      </label>
-      <label>Bio curta
-        <input id="reg-bio" type="text" maxlength="80" placeholder="Ex.: Análise de dados em formação">
-      </label>
-      <label>Senha da demo (opcional)
-        <input id="reg-password" type="password" maxlength="64" autocomplete="new-password" placeholder="Não use senha real">
-      </label>
-    </div>
-    <div class="form-actions">
-      <button id="register" type="button">Cadastrar neste navegador</button>
-      <p id="register-status" role="status">Nenhum cadastro criado ainda nesta sessão.</p>
-    </div>
-    <h3 class="subhead">Meus cadastros neste navegador</h3>
-    <div id="local-profile-list" class="profile-grid"></div>
-  </section>
-
-  <section class="panel" id="alertas" aria-label="Alertas de uso do chat">
-    <div class="profiles-head">
-      <h2>Alertas: alguém usou o chat</h2>
-      <p>Alerta quando chega mensagem ou alguém entra em uma sala <strong>neste navegador</strong> (outra aba) ou quando um perfil de teste responde. <strong>Limite honesto:</strong> sem servidor, não há como alertar uso em outro aparelho nem com a página fechada — isso exigiria o servidor WebSocket ligado e push de verdade.</p>
-    </div>
-    <div class="alert-options">
-      <label class="check"><input id="alert-visual" type="checkbox" checked> Alerta visual na página</label>
-      <label class="check"><input id="alert-sound" type="checkbox"> Som curto ao alertar</label>
-      <button id="alert-notify" type="button">Ativar notificações do navegador</button>
-      <p id="alert-status" role="status">Notificações do navegador ainda não ativadas.</p>
-    </div>
-  </section>
 
   <section class="join" id="sala" aria-label="Entrar na sala">
     <label>Apelido
@@ -85,16 +38,14 @@
       </datalist>
     </label>
     <button id="join" type="button">Entrar</button>
-    <label class="check"><input id="simulated-replies" type="checkbox" checked> Respostas simuladas dos perfis de teste</label>
-    <p id="status" role="status">Desconectado. Escolha um perfil de teste acima ou entre com seu apelido.</p>
+    <p id="status" role="status">Desconectado.</p>
   </section>
 
   <section class="chat" aria-label="Conversa">
     <aside>
-      <h2>Online de verdade (abas) <span id="online-count">0</span></h2>
+      <h2>Online <span id="online-count">0</span></h2>
       <ul id="online"></ul>
-      <h2 class="aside-spaced">Presença simulada (teste)</h2>
-      <p class="aside-note">Perfis fictícios da sala — não são pessoas conectadas.</p>
+      <h2 class="aside-spaced">Para testar</h2>
       <ul id="simulated-online"></ul>
     </aside>
     <div class="conversation">
@@ -107,10 +58,62 @@
   </section>
 
   <footer>
-    <span><a href="../">Portfólio</a> · <a href="../blog/">Blog</a> · histórico só neste navegador</span>
+    <span><a href="../">Portfólio</a> · <a href="../blog/">Blog</a></span>
     <span class="oguro">oguro</span>
   </footer>
 </main>
+
+<dialog id="register-dialog" aria-labelledby="register-title">
+  <div class="dialog-head">
+    <h2 id="register-title">Cadastro</h2>
+    <button type="button" class="dialog-close" data-close aria-label="Fechar cadastro">×</button>
+  </div>
+  <p class="dialog-note">Cadastro só neste navegador, para entrar rápido depois. Senha opcional de demonstração, guardada apenas como hash com salt. Não use senha real.</p>
+  <div class="form-grid">
+    <label>Nome
+      <input id="reg-name" type="text" maxlength="30" autocomplete="nickname" placeholder="Ex.: Paulo">
+    </label>
+    <label>Sala favorita
+      <input id="reg-room" type="text" maxlength="30" value="geral" list="rooms">
+    </label>
+    <label>Bio curta
+      <input id="reg-bio" type="text" maxlength="80" placeholder="Ex.: Análise de dados em formação">
+    </label>
+    <label>Senha da demo (opcional)
+      <input id="reg-password" type="password" maxlength="64" autocomplete="new-password" placeholder="Não use senha real">
+    </label>
+  </div>
+  <div class="form-actions">
+    <button id="register" type="button">Cadastrar</button>
+    <p id="register-status" role="status"></p>
+  </div>
+  <h3 class="subhead">Meus cadastros</h3>
+  <div id="local-profile-list" class="profile-grid"></div>
+</dialog>
+
+<dialog id="info-dialog" aria-labelledby="info-title">
+  <div class="dialog-head">
+    <h2 id="info-title">Informações importantes</h2>
+    <button type="button" class="dialog-close" data-close aria-label="Fechar informações">×</button>
+  </div>
+  <ul class="info-list">
+    <li>Esta demo conversa entre <strong>abas do mesmo navegador</strong>. Pessoas em outros aparelhos não se veem aqui.</li>
+    <li>Carla (teste) e Felipe (teste) são os <strong>dois perfis fictícios online</strong> para testar; não são pessoas reais.</li>
+    <li>Apelido não é identidade. Não compartilhe dados sensíveis nem use senha real.</li>
+    <li>Cadastro e histórico ficam só neste navegador.</li>
+    <li>A versão multiusuário real é o servidor WebSocket do <a href="https://github.com/PauloHenriqueSG77/chat-tempo-real">repositório no GitHub</a>.</li>
+  </ul>
+  <h3 class="subhead">Alertas</h3>
+  <p class="dialog-note">Avisa quando alguém entra ou manda mensagem em outra aba deste navegador, ou quando um perfil de teste responde. Sem servidor, não alerta outro aparelho nem com a página fechada.</p>
+  <div class="alert-options">
+    <label class="check"><input id="alert-visual" type="checkbox" checked> Alerta visual</label>
+    <label class="check"><input id="alert-sound" type="checkbox"> Som curto</label>
+    <label class="check"><input id="simulated-replies" type="checkbox" checked> Respostas simuladas</label>
+    <button id="alert-notify" type="button">Ativar notificações</button>
+    <p id="alert-status" role="status"></p>
+  </div>
+</dialog>
+
 <script src="app.js"></script>
 </body>
 </html>
