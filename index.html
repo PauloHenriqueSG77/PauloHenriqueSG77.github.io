@@ -69,6 +69,9 @@ h2 span{color:var(--orange)}
 .card h3{font-size:1.35rem}
 .tag{align-self:flex-start;background:rgba(249,115,22,.14);color:var(--orange);border-radius:8px;padding:4px 10px;font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
 .card p{color:var(--muted)}
+.project-skills{display:flex;flex-wrap:wrap;gap:7px;list-style:none}
+.project-skill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:5px 10px;color:var(--text);font-size:.8rem;font-weight:650}
+.project-skill i{color:var(--orange);font-style:normal;font-size:.72rem}
 .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
 .nums div{background:var(--card2);border-radius:12px;padding:12px 4px}
 .nums b{display:block;font-size:1.15rem;color:var(--orange)}
@@ -151,6 +154,7 @@ footer a{color:var(--orange);text-decoration:none;font-weight:600}
 <span class="tag">Dados · BI</span>
 <h3>Operação Olist — atrasos, receita e avaliações</h3>
 <p>Projeto integrado em Pandas, SQL, Power BI e Excel, com os mesmos números conferidos nas quatro ferramentas. Atraso concentrado no Nordeste e avaliação que despenca quando o pedido atrasa.</p>
+<ul class="project-skills" aria-label="Skills usadas neste projeto"><li class="project-skill"><i aria-hidden="true">◆</i>Pandas</li><li class="project-skill"><i aria-hidden="true">◆</i>SQL</li><li class="project-skill"><i aria-hidden="true">◆</i>Power BI</li><li class="project-skill"><i aria-hidden="true">◆</i>Excel</li></ul>
 <div class="nums">
 <div><b>96.470</b><small>pedidos entregues</small></div>
 <div><b>6,77%</b><small>taxa de atraso</small></div>
@@ -164,6 +168,7 @@ footer a{color:var(--orange);text-decoration:none;font-weight:600}
 <span class="tag">Dados · SQL · Pandas</span>
 <h3>Segmentação RFM — quem vale reativar?</h3>
 <p>Clientes Olist segmentados por recência, frequência e valor, com os mesmos totais conferidos em SQL e Pandas. Só 3,00% recompram — e a maior fatia da receita está em quem já esfriou.</p>
+<ul class="project-skills" aria-label="Skills usadas neste projeto"><li class="project-skill"><i aria-hidden="true">◆</i>SQL</li><li class="project-skill"><i aria-hidden="true">◆</i>Pandas</li><li class="project-skill"><i aria-hidden="true">◆</i>Segmentação de clientes</li></ul>
 <div class="nums">
 <div><b>93.357</b><small>clientes únicos</small></div>
 <div><b>3,00%</b><small>de recompra</small></div>
@@ -177,6 +182,7 @@ footer a{color:var(--orange);text-decoration:none;font-weight:600}
 <span class="tag">Dados · SQL · Pandas</span>
 <h3>Cohort de retenção — o cliente volta?</h3>
 <p>Clientes Olist agrupados pelo mês da primeira compra, com heatmap de retenção e os mesmos números conferidos em SQL e Pandas. Quase ninguém volta: nenhum mês depois do primeiro passa de 1%.</p>
+<ul class="project-skills" aria-label="Skills usadas neste projeto"><li class="project-skill"><i aria-hidden="true">◆</i>SQL</li><li class="project-skill"><i aria-hidden="true">◆</i>Pandas</li><li class="project-skill"><i aria-hidden="true">◆</i>Heatmap de retenção</li></ul>
 <div class="nums">
 <div><b>93.357</b><small>clientes únicos</small></div>
 <div><b>0,48%</b><small>retenção mês 1</small></div>
@@ -195,6 +201,7 @@ footer a{color:var(--orange);text-decoration:none;font-weight:600}
 <span class="tag">Java · SQLite</span>
 <h3>Controle de estoque em Java</h3>
 <p>Meu almoxarifado virando código: cadastro de produtos, entrada e saída sem deixar o estoque ficar negativo, alerta de estoque baixo, menu no terminal, persistência em banco de dados SQLite e testes automatizados.</p>
+<ul class="project-skills" aria-label="Skills usadas neste projeto"><li class="project-skill"><i aria-hidden="true">◆</i>Java</li><li class="project-skill"><i aria-hidden="true">◆</i>SQLite</li><li class="project-skill"><i aria-hidden="true">◆</i>Testes automatizados</li></ul>
 <div class="nums">
 <div><b>Menu</b><small>interativo</small></div>
 <div><b>SQLite</b><small>banco de dados</small></div>
@@ -208,9 +215,10 @@ footer a{color:var(--orange);text-decoration:none;font-weight:600}
 <span class="tag">Java 21 · Spring Boot 3</span>
 <h3>API de estoque com Spring Boot — rumo à AWS</h3>
 <p>Projeto de estudo: API REST de estoque em Java 21 e Spring Boot 3, rodando local com banco H2 e testes automatizados. Dockerfile e perfil de produção para AWS/RDS já preparados — o deploy na AWS ainda não foi feito.</p>
+<ul class="project-skills" aria-label="Skills usadas neste projeto"><li class="project-skill"><i aria-hidden="true">◆</i>Java 21</li><li class="project-skill"><i aria-hidden="true">◆</i>Spring Boot 3</li><li class="project-skill"><i aria-hidden="true">◆</i>API REST</li><li class="project-skill"><i aria-hidden="true">◆</i>Testes automatizados</li></ul>
 <div class="nums">
 <div><b>H2</b><small>banco local</small></div>
-<div><b>2</b><small>testes passando</small></div>
+<div><b>7/7</b><small>testes passando</small></div>
 <div><b>AWS</b><small>preparado, sem deploy</small></div>
 </div>
 <a href="https://github.com/PauloHenriqueSG77/estoque-spring-boot-aws">Ver no GitHub</a>
@@ -221,6 +229,7 @@ footer a{color:var(--orange);text-decoration:none;font-weight:600}
 <span class="tag">Node.js · SQLite · HMAC</span>
 <h3>Webhook idempotente</h3>
 <p>Receptor de eventos que processa cada entrega uma única vez, mesmo com reenvio. Assinatura HMAC, anti-replay por timestamp e conflito 409 quando o mesmo id vem com payload diferente.</p>
+<ul class="project-skills" aria-label="Skills usadas neste projeto"><li class="project-skill"><i aria-hidden="true">◆</i>Node.js</li><li class="project-skill"><i aria-hidden="true">◆</i>HMAC</li><li class="project-skill"><i aria-hidden="true">◆</i>SQLite</li><li class="project-skill"><i aria-hidden="true">◆</i>Idempotência</li></ul>
 <div class="nums">
 <div><b>HMAC</b><small>assinatura</small></div>
 <div><b>1 vez</b><small>por event id</small></div>
@@ -239,6 +248,7 @@ footer a{color:var(--orange);text-decoration:none;font-weight:600}
 <span class="tag">Node.js · WebSocket</span>
 <h3>Chat em tempo real com salas</h3>
 <p>Conversa sem recarregar a página: salas isoladas, quem está online ao vivo e histórico recente ao entrar. Só módulos nativos do Node, com validação de entrada, XSS escapado e limite contra flood.</p>
+<ul class="project-skills" aria-label="Skills usadas neste projeto"><li class="project-skill"><i aria-hidden="true">◆</i>Node.js</li><li class="project-skill"><i aria-hidden="true">◆</i>WebSocket</li><li class="project-skill"><i aria-hidden="true">◆</i>JavaScript</li></ul>
 <div class="nums">
 <div><b>Salas</b><small>isoladas</small></div>
 <div><b>Online</b><small>em tempo real</small></div>
@@ -252,6 +262,7 @@ footer a{color:var(--orange);text-decoration:none;font-weight:600}
 <span class="tag">Node.js · SQLite</span>
 <h3>Blog com painel administrativo</h3>
 <p>Posts públicos e painel para criar, editar e excluir, com upload de capa validado. Login com senha em hash, CSRF, SQL parametrizado e XSS escapado — segurança pelos meus critérios fundamentais.</p>
+<ul class="project-skills" aria-label="Skills usadas neste projeto"><li class="project-skill"><i aria-hidden="true">◆</i>Node.js</li><li class="project-skill"><i aria-hidden="true">◆</i>SQLite</li><li class="project-skill"><i aria-hidden="true">◆</i>Login seguro</li><li class="project-skill"><i aria-hidden="true">◆</i>CSRF</li></ul>
 <div class="nums">
 <div><b>Painel</b><small>login seguro</small></div>
 <div><b>Upload</b><small>validado</small></div>
@@ -265,6 +276,7 @@ footer a{color:var(--orange);text-decoration:none;font-weight:600}
 <span class="tag">Node.js · SQLite</span>
 <h3>Loja virtual com checkout de teste</h3>
 <p>Catálogo, carrinho, pedidos e pagamento simulado, sem cartão real. Estoque baixa com UPDATE atômico: compra simultânea nunca deixa saldo negativo.</p>
+<ul class="project-skills" aria-label="Skills usadas neste projeto"><li class="project-skill"><i aria-hidden="true">◆</i>Node.js</li><li class="project-skill"><i aria-hidden="true">◆</i>SQLite</li><li class="project-skill"><i aria-hidden="true">◆</i>Transação atômica</li><li class="project-skill"><i aria-hidden="true">◆</i>Checkout de teste</li></ul>
 <div class="nums">
 <div><b>Carrinho</b><small>com total</small></div>
 <div><b>409</b><small>sem estoque</small></div>
@@ -283,6 +295,7 @@ footer a{color:var(--orange);text-decoration:none;font-weight:600}
 <span class="tag">Python · Redes</span>
 <h3>Oguro NetWatch</h3>
 <p>Segurança da minha rede de casa em um comando só: scanner encontra aparelhos e portas, monitor guarda o retrato e alerta mudanças, e analisador lê as conexões ativas. Só rede própria, com limite documentado.</p>
+<ul class="project-skills" aria-label="Skills usadas neste projeto"><li class="project-skill"><i aria-hidden="true">◆</i>Python</li><li class="project-skill"><i aria-hidden="true">◆</i>Redes locais</li><li class="project-skill"><i aria-hidden="true">◆</i>SQLite</li><li class="project-skill"><i aria-hidden="true">◆</i>Testes automatizados</li></ul>
 <div class="nums">
 <div><b>3 em 1</b><small>módulos</small></div>
 <div><b>SQLite</b><small>retrato da rede</small></div>
