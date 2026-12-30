@@ -27,6 +27,7 @@ footer{padding:32px 0 48px;text-align:center;color:var(--muted);position:relativ
 </div></header>
 <main><div class="wrap">
 <nav><strong>Posts</strong><ul>
+<li><a href="#logistica-olist-a-rota-sp-rj-atrasa-mais-que-o-nordeste-longe">Logística Olist: a rota SP→RJ atrasa mais que o Nordeste longe</a></li>
 <li><a href="#mini-soc-do-alerta-ao-veredito-com-log-sintetico-declarado">Mini SOC: do alerta ao veredito, com log sintético declarado</a></li>
 <li><a href="#teste-a-b-decidir-com-estatistica-nao-com-achismo">Teste A/B: decidir com estatística, não com achismo</a></li>
 <li><a href="#chat-websocket-real-preparado-falta-so-a-conta-gratuita">Chat: WebSocket real preparado, falta só a conta gratuita</a></li>
@@ -50,6 +51,15 @@ footer{padding:32px 0 48px;text-align:center;color:var(--muted);position:relativ
 <li><a href="#operacao-olist-atrasos-receita-e-avaliacoes">Operação Olist: atrasos, receita e avaliações</a></li>
 <li><a href="#bem-vindo-ao-meu-blog">Bem-vindo ao meu blog</a></li>
 </ul></nav>
+<article class="card" id="logistica-olist-a-rota-sp-rj-atrasa-mais-que-o-nordeste-longe">
+<h2>Logística Olist: a rota SP→RJ atrasa mais que o Nordeste longe</h2>
+<p>Voltei para os dados com o projeto que conversa com a minha vida real de almoxarifado: logística de entregas no Olist. Lead time, atraso por rota e por estado, origem do vendedor e frete, em 96.470 pedidos entregues, conferidos em SQL e Pandas, testes 4/4.</p>
+<p>O prazo prometido já é folgado: mediana de 24 dias para um lead time real mediano de 10,22 dias. Mesmo assim 6,77% atrasam, e quem atrasa, atrasa feio: mediana de 7 dias além do prometido. Separando as etapas, o preparo do vendedor leva mediana de 2,2 dias; o trânsito, 7,1. Nos pedidos atrasados, o trânsito mediano salta de 6,95 para 26,2 dias. O gargalo é depois da coleta.</p>
+<p>Por destino, Alagoas lidera com 21,41% de atraso e lead mediano de 22,33 dias — distância explica. O ponto fora da curva é o Rio de Janeiro: 12.350 pedidos, lead mediano curto de 12,04 dias e ainda assim 12,11% de atraso. Na rota SP→RJ são 8.155 pedidos com 14,13% de atraso. Perto no mapa, ruim na operação: isso é transbordo, coleta ou transportadora, não geografia. Quase tudo nasce em São Paulo (70,9% dos pedidos), então problema de malha em SP vira problema do país.</p>
+<p>O despacho do vendedor também conta: 5,77% despacham depois do limite de envio, e nesses casos a entrega atrasa em 26,21%, contra 5,58% quando despacha no limite. Mas como poucos despacham tarde, a maior parte do atraso nasce no trânsito. E o frete mediano é R$ 17,17 por pedido, 18,33% do total pago — no Nordeste, frete alto com atraso alto é o pior dos dois mundos para o cliente.</p>
+<p>Recomendação que escrevi no projeto, do conselho que recebi no LinkedIn: indicador com dono, por rota. Taxa de atraso SP→RJ com dono em Operações, despacho após limite com dono no Marketplace, prazo prometido contra lead real com dono em Produto. Taxa geral não tem dono; rota tem. Antes de prometer mais prazo, olhar janela de coleta e transbordo — prometer mais só maquia o indicador.</p>
+<p>Limite honesto: base histórica 2016–2018, sem transportadora identificada e com UF grosseira. Dá para apontar a rota, não a empresa culpada.</p>
+</article>
 <article class="card" id="mini-soc-do-alerta-ao-veredito-com-log-sintetico-declarado">
 <h2>Mini SOC: do alerta ao veredito, com log sintético declarado</h2>
 <p>Primeiro projeto da fila de cibersegurança: um mini SOC em Python puro. Gerei um turno de logs 100% sintéticos — 337 eventos com IPs de documentação, domínios .invalid e usuários fictícios, seed fixa — e apliquei três regras de detecção mapeadas ao MITRE ATT&amp;CK.</p>
