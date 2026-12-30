@@ -235,10 +235,13 @@ infoDialog.addEventListener('click', (event) => {
   if (event.target === infoDialog) infoDialog.close();
 });
 
-// Ano Novo: fogos/confete leves no fundo. Respeita reduced motion e pausa com a aba oculta.
+// Ano Novo: fogos leves sobre os fundos, sem capturar clique. Começa desligado só se o
+// sistema pede menos movimento; o botão Fogos na navbar liga/desliga na hora.
 (function celebration() {
   const canvas = el('celebration');
-  if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const toggle = el('fireworks-toggle');
+  if (!canvas) return;
+  let enabled = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ctx = canvas.getContext('2d');
   const colors = ['#F97316', '#DC2626', '#FACC15', '#A78BFA', '#34D399', '#22D3EE', '#F472B6', '#FFFFFF'];
   let particles = [];
@@ -292,8 +295,32 @@ infoDialog.addEventListener('click', (event) => {
   }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { running = false; }
-    else if (!running) { running = true; requestAnimationFrame(frame); }
+    else if (enabled && !running) { running = true; requestAnimationFrame(frame); }
   });
-  launch(); launch(); launch();
-  requestAnimationFrame(frame);
+  function syncToggle() {
+    if (!toggle) return;
+    toggle.textContent = enabled ? 'Fogos: ligados' : 'Fogos: desligados';
+    toggle.setAttribute('aria-pressed', String(enabled));
+  }
+  function start() {
+    running = true;
+    canvas.style.display = '';
+    // Explosões já na abertura: animação visível no primeiro segundo, sem esperar foguete subir.
+    [0.22, 0.5, 0.78].forEach((fx, i) => burst({ x: canvas.width * fx, y: canvas.height * (0.2 + i * 0.12), color: colors[i * 2] }));
+    launch(); launch();
+    requestAnimationFrame(frame);
+  }
+  function stop() {
+    running = false;
+    particles = []; rockets = [];
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    canvas.style.display = 'none';
+  }
+  if (toggle) toggle.addEventListener('click', () => {
+    enabled = !enabled;
+    syncToggle();
+    if (enabled) start(); else stop();
+  });
+  syncToggle();
+  if (enabled) start(); else stop();
 })();
