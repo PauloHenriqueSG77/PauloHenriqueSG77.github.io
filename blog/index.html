@@ -27,6 +27,7 @@ footer{padding:32px 0 48px;text-align:center;color:var(--muted);position:relativ
 </div></header>
 <main><div class="wrap">
 <nav><strong>Posts</strong><ul>
+<li><a href="#teste-a-b-decidir-com-estatistica-nao-com-achismo">Teste A/B: decidir com estatística, não com achismo</a></li>
 <li><a href="#chat-websocket-real-preparado-falta-so-a-conta-gratuita">Chat: WebSocket real preparado, falta só a conta gratuita</a></li>
 <li><a href="#chat-refeito-conversas-grupos-e-chatbots-que-respondem">Chat refeito: conversas, grupos e chatbots que respondem</a></li>
 <li><a href="#chat-simplificado-menos-texto-direto-para-a-conversa">Chat simplificado: menos texto, direto para a conversa</a></li>
@@ -48,6 +49,13 @@ footer{padding:32px 0 48px;text-align:center;color:var(--muted);position:relativ
 <li><a href="#operacao-olist-atrasos-receita-e-avaliacoes">Operação Olist: atrasos, receita e avaliações</a></li>
 <li><a href="#bem-vindo-ao-meu-blog">Bem-vindo ao meu blog</a></li>
 </ul></nav>
+<article class="card" id="teste-a-b-decidir-com-estatistica-nao-com-achismo">
+<h2>Teste A/B: decidir com estatística, não com achismo</h2>
+<p>Novo projeto de análise de dados: um teste A/B completo, do desenho à decisão. A pergunta simulada: um banner de &quot;frete grátis acima de R$ 99&quot; aumenta a conversão de uma loja?</p>
+<p>O ponto do projeto é a ordem das coisas. Primeiro o plano, depois o dado: hipótese e métrica primária definidas, menor efeito que vale detectar (MDE de +10% relativo sobre uma conversão de 10%), amostra calculada por poder estatístico — 14.751 visitantes por grupo, planejados 15.000, cerca de 10 dias a 3.000 visitantes por dia —, checagem de SRM para confirmar que a divisão 50/50 saiu certa, e regra de decisão escrita antes: lançar só com p menor que 0,05, intervalo de confiança todo acima de zero e guardrail de receita por visitante sem cair mais de 2%.</p>
+<p>Resultado da simulação: controle com 10,13% de conversão (1.520 de 15.000) e banner com 11,23% (1.684 de 15.000). Diferença de +1,09 ponto percentual, IC 95% de +0,39 a +1,79, lift relativo de +10,8% (IC de +3,8% a +18,3%), p = 0,0022. A receita por visitante subiu de R$ 14,79 para R$ 15,63, mesmo com o ticket médio caindo na amostra. Pela regra do plano: lançar B. Agregados conferidos em SQL e Pandas, testes 7/7.</p>
+<p>Limite honesto, no topo do README: os dados são simulados com seed fixa e verdade declarada (A converte 10,0%, B converte 11,5%), porque não tenho tráfego real de loja para testar. O que o projeto prova é o método — inclusive não espiar o p-valor todo dia, não comemorar métrica secundária que deu significativo e não confundir p-valor com probabilidade de o efeito ser real. Quem quantifica o efeito é o intervalo de confiança.</p>
+</article>
 <article class="card" id="chat-websocket-real-preparado-falta-so-a-conta-gratuita">
 <h2>Chat: WebSocket real preparado, falta só a conta gratuita</h2>
 <p>O chat ganhou o caminho para sair da demo: o servidor WebSocket está pronto para hospedagem gratuita no Render ou no Railway, e a página do chat já tenta conectar nele de verdade.</p>
