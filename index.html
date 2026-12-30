@@ -354,7 +354,7 @@ footer a{color:var(--orange);text-decoration:none;font-weight:600}
     if (currentScrollY <= 8 || menu.classList.contains('open') || navbar.contains(document.activeElement)) {
       showNavbar();
     } else if (Math.abs(delta) >= 6) {
-      if (delta < 0) {
+      if (delta > 0) {
         navbar.classList.add('navbar-hidden');
       } else {
         showNavbar();
