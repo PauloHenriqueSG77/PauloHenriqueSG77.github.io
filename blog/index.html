@@ -27,6 +27,7 @@ footer{padding:32px 0 48px;text-align:center;color:var(--muted);position:relativ
 </div></header>
 <main><div class="wrap">
 <nav><strong>Posts</strong><ul>
+<li><a href="#chat-hospedado-demo-no-ar-limite-declarado">Chat hospedado: demo no ar, limite declarado</a></li>
 <li><a href="#portfolio-ganhou-navbar-e-projetos-por-categoria">Portfólio ganhou navbar e projetos por categoria</a></li>
 <li><a href="#cohort-depois-da-primeira-compra-quase-ninguem-volta">Cohort: depois da primeira compra, quase ninguém volta</a></li>
 <li><a href="#rfm-97-compra-uma-vez-so-quem-vale-reativar">RFM: 97% compra uma vez só — quem vale reativar?</a></li>
@@ -42,6 +43,12 @@ footer{padding:32px 0 48px;text-align:center;color:var(--muted);position:relativ
 <li><a href="#operacao-olist-atrasos-receita-e-avaliacoes">Operação Olist: atrasos, receita e avaliações</a></li>
 <li><a href="#bem-vindo-ao-meu-blog">Bem-vindo ao meu blog</a></li>
 </ul></nav>
+<article class="card" id="chat-hospedado-demo-no-ar-limite-declarado">
+<h2>Chat hospedado: demo no ar, limite declarado</h2>
+<p>O chat em tempo real ganhou endereço público: paulohenriquesg77.github.io/chat/. Dá para abrir, escolher apelido e sala e conversar — entre abas do mesmo navegador.</p>
+<p>Por que assim: hospedar o servidor WebSocket de verdade exige processo ligado em algum serviço, com custo ou conta nova. A página estática no GitHub Pages é grátis, sem cartão e verificável por qualquer pessoa. Com BroadcastChannel, duas abas na mesma sala trocam mensagem, presença e histórico local de verdade, sem simulação.</p>
+<p>Limite honesto, escrito na própria página: pessoas em outros aparelhos não se veem na demo. Multiusuário real continua sendo o servidor Node do repositório, com salas isoladas, validação, XSS escapado e limite contra flood, testes 8/8. Demo que finge ser produção engana recrutador; demo com limite declarado mostra critério.</p>
+</article>
 <article class="card" id="portfolio-ganhou-navbar-e-projetos-por-categoria">
 <h2>Portfólio ganhou navbar e projetos por categoria</h2>
 <p>Meu portfólio cresceu rápido: Olist, Java, Spring Boot, chat, blog, loja, webhook, RFM e cohort. Com tanto projeto, faltava uma forma simples de circular pela página e de entender o que cada projeto prova.</p>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chat em tempo real — demo · Paulo Henrique ツ</title>
+<meta name="description" content="Demo hospedada do chat com salas de Paulo Henrique: conversa entre abas do mesmo navegador. A versão multiusuário real roda no servidor Node do repositório.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="layout">
+  <header>
+    <p class="tag">Demo hospedada · Salas · Online</p>
+    <h1>Chat em tempo real</h1>
+    <p class="sub"><strong>Demo local honesta:</strong> esta página conversa entre <strong>abas do mesmo navegador</strong> (abra em duas abas, entre na mesma sala com apelidos diferentes). Pessoas em outros aparelhos não se veem aqui — a versão multiusuário real é o servidor WebSocket do <a href="https://github.com/PauloHenriqueSG77/chat-tempo-real">repositório no GitHub</a>, que roda local sem custo. Sem cadastro: apelido não é identidade, não compartilhe dados sensíveis.</p>
+  </header>
+
+  <section class="join" aria-label="Entrar na sala">
+    <label>Apelido
+      <input id="name" type="text" maxlength="30" autocomplete="nickname" placeholder="Ex.: Paulo">
+    </label>
+    <label>Sala
+      <input id="room" type="text" maxlength="30" value="geral" list="rooms">
+      <datalist id="rooms">
+        <option value="geral"></option>
+        <option value="dados"></option>
+        <option value="java"></option>
+        <option value="estudos"></option>
+      </datalist>
+    </label>
+    <button id="join" type="button">Entrar</button>
+    <p id="status" role="status">Desconectado.</p>
+  </section>
+
+  <section class="chat" aria-label="Conversa">
+    <aside>
+      <h2>Online nesta demo <span id="online-count">0</span></h2>
+      <ul id="online"></ul>
+    </aside>
+    <div class="conversation">
+      <div id="messages" aria-live="polite"></div>
+      <div class="composer">
+        <input id="text" type="text" maxlength="500" placeholder="Escreva uma mensagem…" disabled>
+        <button id="send" type="button" disabled>Enviar</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span><a href="../">Portfólio</a> · <a href="../blog/">Blog</a> · histórico só neste navegador</span>
+    <span class="oguro">oguro</span>
+  </footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
