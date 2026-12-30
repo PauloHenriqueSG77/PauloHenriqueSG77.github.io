@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Loja Virtual (demo) — Paulo H ツ</title>
+<meta name="description" content="Demo hospedada da loja virtual de Paulo Henrique: catálogo, carrinho e checkout de teste, sem cartão real. Estoque e pedidos ficam só neste navegador.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Navegação">
+    <a class="brand" href="../">Paulo H <span>ツ</span></a>
+    <span class="nav-links">
+      <a href="../">Portfólio</a>
+      <a href="../blog/">Blog</a>
+      <a href="https://github.com/PauloHenriqueSG77/loja-virtual">Código no GitHub</a>
+    </span>
+  </nav>
+  <h1>Loja Virtual <span class="badge">demo hospedada</span></h1>
+  <p class="sub">Catálogo, carrinho e checkout de teste. <strong>Nenhum cartão real é pedido ou processado.</strong></p>
+  <p class="limit"><strong>Limite honesto:</strong> esta página roda só no seu navegador. Estoque e pedidos ficam salvos neste aparelho (localStorage), não há servidor, entrega nem compra de verdade. A loja completa — Node.js, SQLite e estoque transacional que nunca fica negativo — está no <a href="https://github.com/PauloHenriqueSG77/loja-virtual">repositório</a> e roda local.</p>
+</header>
+<main>
+  <section aria-labelledby="produtos-titulo">
+    <h2 id="produtos-titulo">Produtos</h2>
+    <div id="products" class="grid"></div>
+  </section>
+  <aside aria-labelledby="carrinho-titulo">
+    <h2 id="carrinho-titulo">Carrinho</h2>
+    <ul id="cart"></ul>
+    <p id="total">Carrinho vazio</p>
+    <label for="payment">Pagamento de teste
+      <select id="payment">
+        <option value="tok_teste_aprovado">Aprovado (teste)</option>
+        <option value="tok_teste_recusado">Recusado (teste)</option>
+      </select>
+    </label>
+    <button id="checkout" type="button">Finalizar compra de teste</button>
+    <p id="message" role="status" aria-live="polite"></p>
+    <h3>Meus pedidos (neste navegador)</h3>
+    <ul id="orders"></ul>
+    <button id="reset" type="button" class="ghost">Restaurar estoque da demo</button>
+  </aside>
+</main>
+<footer>
+  <p>Demo local de estudo — sem venda real. <a href="../">Voltar ao portfólio</a></p>
+  <span class="oguro">oguro</span>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
