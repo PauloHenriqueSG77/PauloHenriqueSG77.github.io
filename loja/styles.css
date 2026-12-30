@@ -54,7 +54,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 dialog p{color:var(--muted)}
 dialog strong{color:var(--text)}
 
-.pagination{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.pagination{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;align-items:center;margin-top:18px}
 .page-btn{padding:8px 14px;min-width:42px}
 .page-btn.current{background:linear-gradient(90deg,var(--orange),var(--red));color:#fff;border:0}
 
