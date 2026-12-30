@@ -29,7 +29,8 @@ h2 span{color:var(--orange)}
 .skill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 18px;font-weight:600}
 .skill.hot{border-color:var(--orange);color:var(--orange)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.thumb{display:block;width:calc(100% + 56px);max-width:none;margin:-28px -28px 6px;aspect-ratio:16/9;object-fit:cover;background:var(--card2);border-bottom:1px solid var(--line)}
 .card h3{font-size:1.35rem}
 .tag{align-self:flex-start;background:rgba(249,115,22,.14);color:var(--orange);border-radius:8px;padding:4px 10px;font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
 .card p{color:var(--muted)}
@@ -38,7 +39,8 @@ h2 span{color:var(--orange)}
 .nums b{display:block;font-size:1.15rem;color:var(--orange)}
 .nums small{color:var(--muted);font-size:.75rem}
 .card a{margin-top:auto;color:#fff;font-weight:700;text-decoration:none;background:linear-gradient(90deg,var(--orange),var(--red));text-align:center;padding:12px;border-radius:12px}
-.soon{border-style:dashed;align-items:center;justify-content:center;text-align:center;color:var(--muted);min-height:220px}
+.soon{border-style:dashed;align-items:center;justify-content:flex-start;text-align:center;color:var(--muted);min-height:220px}
+.soon .thumb{align-self:flex-start}
 footer{border-top:1px solid var(--line);padding:36px 0 48px;text-align:center;color:var(--muted)}
 footer a{color:var(--orange);text-decoration:none;font-weight:600}
 .oguro{margin-top:14px;font-size:.85rem;opacity:.7}
@@ -76,6 +78,7 @@ footer a{color:var(--orange);text-decoration:none;font-weight:600}
 <div class="grid">
 
 <article class="card">
+<img class="thumb" src="img/olist.svg" alt="Dashboard Power BI escuro da operação Olist, com indicadores de pedidos, atraso e avaliações" loading="lazy">
 <span class="tag">Dados · BI</span>
 <h3>Operação Olist — atrasos, receita e avaliações</h3>
 <p>Projeto integrado em Pandas, SQL, Power BI e Excel, com os mesmos números conferidos nas quatro ferramentas. Atraso concentrado no Nordeste e avaliação que despenca quando o pedido atrasa.</p>
@@ -88,6 +91,7 @@ footer a{color:var(--orange);text-decoration:none;font-weight:600}
 </article>
 
 <article class="card">
+<img class="thumb" src="img/estoque.svg" alt="Ilustração de prateleiras de almoxarifado ao lado de terminal com menu de controle de estoque e alerta de estoque baixo" loading="lazy">
 <span class="tag">Java · SQLite</span>
 <h3>Controle de estoque em Java</h3>
 <p>Meu almoxarifado virando código: cadastro de produtos, entrada e saída sem deixar o estoque ficar negativo, alerta de estoque baixo, menu no terminal, persistência em banco de dados SQLite e testes automatizados.</p>
@@ -99,7 +103,21 @@ footer a{color:var(--orange);text-decoration:none;font-weight:600}
 <a href="https://github.com/PauloHenriqueSG77/controle-estoque-java">Ver no GitHub</a>
 </article>
 
+<article class="card">
+<img class="thumb" src="img/netwatch.svg" alt="Ilustração de radar de rede local com aparelhos conectados, scanner, monitor e analisador" loading="lazy">
+<span class="tag">Python · Redes</span>
+<h3>Oguro NetWatch</h3>
+<p>Segurança da minha rede de casa em um comando só: scanner encontra aparelhos e portas, monitor guarda o retrato e alerta mudanças, e analisador lê as conexões ativas. Só rede própria, com limite documentado.</p>
+<div class="nums">
+<div><b>3 em 1</b><small>módulos</small></div>
+<div><b>SQLite</b><small>retrato da rede</small></div>
+<div><b>11/11</b><small>testes passando</small></div>
+</div>
+<a href="https://github.com/PauloHenriqueSG77/oguro-netwatch">Ver no GitHub</a>
+</article>
+
 <article class="card soon">
+<img class="thumb" src="img/em-breve.svg" alt="Ilustração de sinal de mais indicando novos projetos a caminho" loading="lazy">
 <h3>Em breve</h3>
 <p>Novos projetos a caminho. Um de cada vez, terminado e conferido.</p>
 </article>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" role="img" aria-labelledby="t d"><title id="t">Controle de estoque em Java</title><desc id="d">Prateleiras com caixas e terminal com menu de estoque</desc>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F97316"/><stop offset="1" stop-color="#DC2626"/></linearGradient></defs>
+<rect width="800" height="450" fill="#17131F"/>
+<circle cx="700" cy="40" r="180" fill="#DC2626" opacity=".14"/><circle cx="80" cy="430" r="160" fill="#F97316" opacity=".14"/>
+<!-- prateleiras -->
+<g stroke="#3A2E4D" stroke-width="8"><line x1="55" y1="150" x2="390" y2="150"/><line x1="55" y1="265" x2="390" y2="265"/><line x1="55" y1="380" x2="390" y2="380"/></g>
+<g>
+<rect x="75" y="85" width="78" height="65" rx="6" fill="#F97316"/><rect x="170" y="70" width="88" height="80" rx="6" fill="#8B5CF6"/><rect x="275" y="90" width="72" height="60" rx="6" fill="#DC2626"/>
+<rect x="85" y="200" width="88" height="65" rx="6" fill="#2563EB"/><rect x="190" y="185" width="72" height="80" rx="6" fill="#F59E0B"/><rect x="280" y="205" width="82" height="60" rx="6" fill="#059669"/>
+<rect x="75" y="315" width="82" height="65" rx="6" fill="#DC2626"/><rect x="175" y="300" width="88" height="80" rx="6" fill="#F97316"/><rect x="285" y="320" width="66" height="60" rx="6" fill="#374151"/>
+</g>
+<g stroke="#100E14" stroke-width="5" opacity=".45"><path d="M75 105h78M170 92h88M275 108h72M85 220h88M190 207h72M280 223h82M75 335h82M175 322h88"/></g>
+<!-- terminal -->
+<rect x="425" y="70" width="320" height="310" rx="18" fill="#100E14" stroke="#3A2E4D" stroke-width="3"/>
+<circle cx="455" cy="100" r="8" fill="#DC2626"/><circle cx="482" cy="100" r="8" fill="#F59E0B"/><circle cx="509" cy="100" r="8" fill="#059669"/>
+<text x="450" y="145" font-family="monospace" font-size="24" fill="#F5F1EA" font-weight="bold">CONTROLE DE ESTOQUE</text>
+<g font-family="monospace" font-size="21" fill="#B8B0C4">
+<text x="450" y="190">1  Cadastrar produto</text>
+<text x="450" y="225">2  Entrada</text>
+<text x="450" y="260">3  Saída</text>
+<text x="450" y="295">4  Listar estoque</text>
+</g>
+<rect x="448" y="315" width="272" height="42" rx="10" fill="url(#g)"/>
+<text x="584" y="343" text-anchor="middle" font-family="sans-serif" font-size="19" font-weight="bold" fill="#fff">⚠ ESTOQUE BAIXO</text>
+</svg>
