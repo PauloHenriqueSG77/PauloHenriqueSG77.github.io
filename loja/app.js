@@ -240,7 +240,7 @@ infoDialog.addEventListener('click', (event) => {
   const canvas = el('celebration');
   if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const ctx = canvas.getContext('2d');
-  const colors = ['#F97316', '#DC2626', '#FACC15', '#A78BFA', '#34D399'];
+  const colors = ['#F97316', '#DC2626', '#FACC15', '#A78BFA', '#34D399', '#22D3EE', '#F472B6', '#FFFFFF'];
   let particles = [];
   let rockets = [];
   let running = true;
@@ -257,14 +257,14 @@ infoDialog.addEventListener('click', (event) => {
     });
   }
   function burst(r) {
-    for (let i = 0; i < 36; i += 1) {
-      const angle = (Math.PI * 2 * i) / 36 + Math.random() * 0.15;
-      const speed = 1.4 + Math.random() * 2.6;
+    for (let i = 0; i < 80; i += 1) {
+      const angle = (Math.PI * 2 * i) / 80 + Math.random() * 0.15;
+      const speed = 1.8 + Math.random() * 3.6;
       particles.push({
         x: r.x, y: r.y,
         vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
-        life: 1, decay: 0.008 + Math.random() * 0.008,
-        size: 1.6 + Math.random() * 1.8, color: r.color,
+        life: 1, decay: 0.005 + Math.random() * 0.006,
+        size: 2.2 + Math.random() * 2.4, color: r.color,
       });
     }
   }
@@ -272,18 +272,18 @@ infoDialog.addEventListener('click', (event) => {
   function frame(now) {
     if (!running) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    if (now - lastLaunch > 1600 && rockets.length < 2) { launch(); lastLaunch = now; }
+    if (now - lastLaunch > 650 && rockets.length < 5) { launch(); lastLaunch = now; }
     rockets = rockets.filter((r) => {
       r.y += r.vy;
       ctx.globalAlpha = 0.9; ctx.fillStyle = r.color;
-      ctx.beginPath(); ctx.arc(r.x, r.y, 2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(r.x, r.y, 3, 0, Math.PI * 2); ctx.fill();
       if (r.y <= r.targetY) { burst(r); return false; }
       return true;
     });
     particles = particles.filter((p) => {
       p.x += p.vx; p.y += p.vy; p.vy += 0.035; p.life -= p.decay;
       if (p.life <= 0) return false;
-      ctx.globalAlpha = Math.max(0, p.life) * 0.85; ctx.fillStyle = p.color;
+      ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.color;
       ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
       return true;
     });
@@ -294,5 +294,6 @@ infoDialog.addEventListener('click', (event) => {
     if (document.hidden) { running = false; }
     else if (!running) { running = true; requestAnimationFrame(frame); }
   });
+  launch(); launch(); launch();
   requestAnimationFrame(frame);
 })();
