@@ -27,6 +27,7 @@ footer{padding:32px 0 48px;text-align:center;color:var(--muted);position:relativ
 </div></header>
 <main><div class="wrap">
 <nav><strong>Posts</strong><ul>
+<li><a href="#mini-soc-do-alerta-ao-veredito-com-log-sintetico-declarado">Mini SOC: do alerta ao veredito, com log sintético declarado</a></li>
 <li><a href="#teste-a-b-decidir-com-estatistica-nao-com-achismo">Teste A/B: decidir com estatística, não com achismo</a></li>
 <li><a href="#chat-websocket-real-preparado-falta-so-a-conta-gratuita">Chat: WebSocket real preparado, falta só a conta gratuita</a></li>
 <li><a href="#chat-refeito-conversas-grupos-e-chatbots-que-respondem">Chat refeito: conversas, grupos e chatbots que respondem</a></li>
@@ -49,6 +50,13 @@ footer{padding:32px 0 48px;text-align:center;color:var(--muted);position:relativ
 <li><a href="#operacao-olist-atrasos-receita-e-avaliacoes">Operação Olist: atrasos, receita e avaliações</a></li>
 <li><a href="#bem-vindo-ao-meu-blog">Bem-vindo ao meu blog</a></li>
 </ul></nav>
+<article class="card" id="mini-soc-do-alerta-ao-veredito-com-log-sintetico-declarado">
+<h2>Mini SOC: do alerta ao veredito, com log sintético declarado</h2>
+<p>Primeiro projeto da fila de cibersegurança: um mini SOC em Python puro. Gerei um turno de logs 100% sintéticos — 337 eventos com IPs de documentação, domínios .invalid e usuários fictícios, seed fixa — e apliquei três regras de detecção mapeadas ao MITRE ATT&amp;CK.</p>
+<p>Brute force (T1110): 42 falhas de logon em cerca de 10 minutos contra 6 contas, seguidas de logon válido do mesmo IP. Phishing (T1566): clique em link de e-mail com SPF, DKIM e DMARC falhando. Varredura de portas (T1046): 24 portas distintas sondadas em 5 minutos, todas negadas no firewall. O ruído normal do turno, incluindo dois erros de digitação de senha, não gerou falso positivo: limiar também é decisão, e os testes cobrem o limite exato de cada regra.</p>
+<p>Depois do alerta vem a parte que recrutador de SOC quer ver: a investigação. Correlacionei o brute force com os eventos seguintes do mesmo IP e montei a timeline: falhas às 02:30 UTC, logon válido da conta de serviço às 02:41, conta adicionada a um grupo às 02:44. Veredito: positivo verdadeiro, severidade alta — T1110, depois T1078 (conta válida), depois T1098 (manipulação de conta). IOCs e ações recomendadas registrados: bloquear o IP, desabilitar a conta, reverter o grupo, MFA e caça retroativa. Testes 8/8.</p>
+<p>Limite honesto, no topo do README: log sintético prova o método — regra, limiar, correlação, veredito —, não experiência com SIEM real. Não há Splunk nem Wazuh aqui. O próximo passo é o mesmo desenho sobre um lab com Wazuh e logs de uma VM minha.</p>
+</article>
 <article class="card" id="teste-a-b-decidir-com-estatistica-nao-com-achismo">
 <h2>Teste A/B: decidir com estatística, não com achismo</h2>
 <p>Novo projeto de análise de dados: um teste A/B completo, do desenho à decisão. A pergunta simulada: um banner de &quot;frete grátis acima de R$ 99&quot; aumenta a conversão de uma loja?</p>
