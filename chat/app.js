@@ -1,572 +1,325 @@
 'use strict';
 
-// Demo hospedada (GitHub Pages, sem servidor): BroadcastChannel conversa
-// entre abas do MESMO navegador. Não é multiusuário entre aparelhos —
-// essa versão é o servidor WebSocket do repositório chat-tempo-real.
+// Demo local de chat (GitHub Pages, sem servidor): perfis são chatbots
+// fictícios que respondem nesta página. Nada sai deste navegador.
 // Toda saída de usuário entra com textContent (barreira contra XSS).
 
-const nameInput = document.querySelector('#name');
-const roomInput = document.querySelector('#room');
-const joinButton = document.querySelector('#join');
-const statusEl = document.querySelector('#status');
-const onlineEl = document.querySelector('#online');
-const onlineCountEl = document.querySelector('#online-count');
-const messagesEl = document.querySelector('#messages');
-const textInput = document.querySelector('#text');
-const sendButton = document.querySelector('#send');
-const simulatedOnlineEl = document.querySelector('#simulated-online');
-const simulatedRepliesInput = document.querySelector('#simulated-replies');
-const regNameInput = document.querySelector('#reg-name');
-const regRoomInput = document.querySelector('#reg-room');
-const regBioInput = document.querySelector('#reg-bio');
-const regPasswordInput = document.querySelector('#reg-password');
-const registerButton = document.querySelector('#register');
-const registerStatusEl = document.querySelector('#register-status');
-const localProfileListEl = document.querySelector('#local-profile-list');
-const alertVisualInput = document.querySelector('#alert-visual');
-const alertSoundInput = document.querySelector('#alert-sound');
-const alertNotifyButton = document.querySelector('#alert-notify');
-const alertStatusEl = document.querySelector('#alert-status');
-const toastsEl = document.querySelector('#toasts');
+const PEOPLE = {
+  carla:  { name: 'Carla (teste)', role: 'Logística fictícia', status: 'online', color: '#c239b3',
+            topic: 'almoxarifado e operação',
+            lines: ['No almoxarifado, número bom é número conferido na prateleira.',
+                    'Se o estoque não bate, primeiro a gente conta de novo, depois discute o sistema.'] },
+  felipe: { name: 'Felipe (teste)', role: 'Suporte fictício', status: 'online', color: '#038387',
+            topic: 'atendimento e organização',
+            lines: ['Organização boa é aquela que outra pessoa entende sem você do lado.',
+                    'Anotou, priorizou, executou. O resto é conversa.'] },
+  ana:    { name: 'Ana (teste)', role: 'Dados fictícia', status: 'away', color: '#8764b8',
+            topic: 'SQL e análise de dados',
+            lines: ['SQL bom responde pergunta de negócio, não só roda sem erro.',
+                    'Antes do gráfico, eu confiro se o total fecha. Sempre.'] },
+  bruno:  { name: 'Bruno (teste)', role: 'Java fictício', status: 'away', color: '#ca5010',
+            topic: 'Java e backend',
+            lines: ['Backend bom é o que não deixa o estoque ficar negativo nem com dez cliques ao mesmo tempo.',
+                    'Teste que não cobre o caso feio é só enfeite.'] },
+  elisa:  { name: 'Elisa (teste)', role: 'BI fictícia', status: 'offline', color: '#498205',
+            topic: 'Power BI e dashboards',
+            lines: ['Dashboard bom o gestor lê em 30 segundos e decide.',
+                    'Se precisa de legenda para explicar o gráfico, o gráfico falhou.'] },
+  gabi:   { name: 'Gabi (teste)', role: 'Estudos fictícia', status: 'offline', color: '#986f0b',
+            topic: 'estudos e rotina',
+            lines: ['25 minutos por dia vencem 5 horas uma vez por mês.',
+                    'Constância pequena ganha de empolgação grande.'] },
+  diego:  { name: 'Diego (teste)', role: 'Operação fictícia', status: 'away', color: '#69797e',
+            topic: 'operação e obra',
+            lines: ['Na obra, quem mede duas vezes corta uma vez só.',
+                    'Segurança primeiro, pressa depois.'] },
+};
 
-// Perfis fictícios de teste: não são pessoas reais, não têm senha nem
-// conta. Servem para entrar rápido e ver a demo funcionando sozinho.
-const TEST_PROFILES = [
-  { name: 'Carla (teste)', room: 'geral', role: 'Logística fictícia', bio: 'Almoxarifado e operação.', status: 'online' },
-  { name: 'Felipe (teste)', room: 'geral', role: 'Suporte fictício', bio: 'Atendimento e organização.', status: 'online' },
+const CONVERSATIONS = [
+  { id: 'carla', type: 'direct', members: ['carla'], unread: 0,
+    seed: [['carla', 'Oi, Paulo! Sou a Carla, perfil fictício de logística. Manda uma mensagem que eu respondo.']] },
+  { id: 'felipe', type: 'direct', members: ['felipe'], unread: 1,
+    seed: [['felipe', 'Fala, Paulo! Felipe aqui, também fictício e online. Testa aí.']] },
+  { id: 'grupo-dados', type: 'group', name: 'Equipe de Dados', members: ['ana', 'elisa', 'carla'], unread: 2, color: '#5b5fc7',
+    seed: [['ana', 'Pessoal, o RFM mostrou recompra de só 3%.'],
+           ['elisa', 'E o cohort confirmou: mês 1 com 0,48% de retenção.'],
+           ['carla', 'Então o problema não é atrair, é fazer voltar.']] },
+  { id: 'ana', type: 'direct', members: ['ana'], unread: 0,
+    seed: [['ana', 'Oi! Ana, de dados. Pergunta de SQL, Pandas, o que quiser testar.']] },
+  { id: 'grupo-backend', type: 'group', name: 'Backend Java', members: ['bruno', 'gabi', 'felipe'], unread: 0, color: '#464775',
+    seed: [['bruno', 'A correção do estoque com UPDATE atômico ficou redonda.'],
+           ['felipe', 'E o teste de concorrência provou: nunca fica negativo.']] },
+  { id: 'bruno', type: 'direct', members: ['bruno'], unread: 0,
+    seed: [['bruno', 'Bruno, Java. Fala de Spring Boot, teste, concorrência…']] },
+  { id: 'elisa', type: 'direct', members: ['elisa'], unread: 0,
+    seed: [['elisa', 'Elisa, de BI. Dashboard, Power BI, KPI — manda aí.']] },
+  { id: 'grupo-operacao', type: 'group', name: 'Geral da operação', members: ['carla', 'felipe', 'diego'], unread: 0, color: '#237b4b',
+    seed: [['diego', 'Bom dia, equipe! Hoje a entrega chega às 9h.'],
+           ['carla', 'Conferência do almoxarifado feita, tudo batendo.']] },
+  { id: 'gabi', type: 'direct', members: ['gabi'], unread: 0,
+    seed: [['gabi', 'Oi, Gabi aqui. Estudos, rotina, inglês — o que manda?']] },
 ];
 
-// Mensagens de exemplo por sala, sempre marcadas como exemplo na tela.
-const SEED_MESSAGES = {
-  geral: [
-    ['Carla (teste)', 'Oi! Somos os dois perfis fictícios online para você testar.'],
-    ['Felipe (teste)', 'Entre com seu apelido e mande uma mensagem.'],
-  ],
-};
+const KEYWORDS = [
+  [/estoque|almoxarifado|log[ií]stica/i, 'Estoque é onde operação e dado se encontram: se o número da prateleira não bate com o do sistema, alguém está decidindo no escuro.'],
+  [/sql|banco|consulta|query/i, 'Em SQL eu penso assim: pergunta de negócio primeiro, JOIN depois. E confiro o total antes de acreditar no resultado.'],
+  [/power bi|dashboard|gr[aá]fico|kpi/i, 'Dashboard bom responde em 30 segundos: o que mudou, onde, e o que fazer. O resto é enfeite.'],
+  [/java|spring|backend|api/i, 'Backend sério se prova no caso feio: concorrência, erro e entrada inválida. O caminho feliz todo mundo acerta.'],
+  [/seguran[çc]a|senha|hack|vulner/i, 'Segurança desde o desenho: validar entrada, nada de segredo no frontend e erro sem vazar detalhe.'],
+  [/emprego|vaga|trabalho|curr[ií]culo|entrevista/i, 'Para vaga júnior, portfólio que mostra decisão vale mais que lista de ferramenta. Número conferido e limite honesto.'],
+  [/ingl[eê]s|estud|aprender|curso/i, 'Estudo que funciona é o pequeno e diário. 25 minutos todo dia vencem a maratona do domingo.'],
+  [/pre[çc]o|quanto|valor|dinheiro|freelancer/i, 'Preço bom é o que cobre seu tempo e ainda deixa o cliente ganhando. Barato demais vira prejuízo dos dois lados.'],
+  [/obrigad|valeu/i, 'Imagina! Testar conversando é o melhor jeito de ver se funciona.'],
+  [/^(oi|ol[aá]|e a[ií]|fala|bom dia|boa tarde|boa noite)\b/i, 'Oi! Bom te ver por aqui. Manda sua dúvida ou só testa a conversa.'],
+  [/\?\s*$/, 'Boa pergunta. Minha resposta curta: depende do contexto — mas começar pelo número conferido nunca erra.'],
+];
 
-// Respostas automáticas dos perfis fictícios (só nesta aba, marcadas teste).
-const SIMULATED_REPLIES = {
-  geral: ['Recebido! (resposta simulada de perfil de teste)', 'Boa, a demo está respondendo. Abra outra aba para conversa real entre abas.'],
-};
+const appEl = document.querySelector('#app');
+const listEl = document.querySelector('#conversation-list');
+const searchEl = document.querySelector('#search');
+const messagesEl = document.querySelector('#messages');
+const typingEl = document.querySelector('#typing');
+const panelNameEl = document.querySelector('#panel-name');
+const panelMetaEl = document.querySelector('#panel-meta');
+const panelAvatarEl = document.querySelector('#panel-avatar');
+const composerEl = document.querySelector('#composer');
+const textEl = document.querySelector('#text');
 
-const tabId = Math.random().toString(36).slice(2) + Date.now().toString(36);
-const HISTORY_LIMIT = 100;
-const PRESENCE_TTL_MS = 6000;
-
-let channel = null;
-let myName = '';
-let myRoom = '';
-let heartbeat = null;
-const peers = new Map(); // tabId -> { name, seenAt }
+const STORE_KEY = 'chat-demo-conversas-v2';
+const NAME_KEY = 'chat-demo-nome';
+let myName = localStorage.getItem(NAME_KEY) || 'Paulo';
+let activeId = 'carla';
+let replyCount = 0;
 let recentSends = [];
-let joined = false;
-let replyTimer = null;
-let replyIndex = 0;
 
-function setStatus(text) { statusEl.textContent = text; }
-
-function setComposerEnabled(enabled) {
-  textInput.disabled = !enabled;
-  sendButton.disabled = !enabled;
-  if (enabled) textInput.focus();
+function convById(id) { return CONVERSATIONS.find((c) => c.id === id); }
+function convName(conv) { return conv.type === 'group' ? conv.name : PEOPLE[conv.members[0]].name; }
+function convColor(conv) { return conv.type === 'group' ? conv.color : PEOPLE[conv.members[0]].color; }
+function initials(name) {
+  return name.replace(/\(teste\)/g, '').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+}
+function nowTime() {
+  return new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 }
 
-function scrollToEnd() { messagesEl.scrollTop = messagesEl.scrollHeight; }
+function loadStore() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch { return {}; }
+}
+const store = loadStore();
 
-function addSystem(text) {
+function messagesOf(conv) {
+  if (!store[conv.id]) {
+    store[conv.id] = conv.seed.map(([who, text]) => ({ who, text, time: 'exemplo' }));
+  }
+  return store[conv.id];
+}
+function saveStore() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch { /* demo segue sem salvar */ }
+}
+
+function makeAvatar(name, color, status) {
   const el = document.createElement('div');
-  el.className = 'system';
-  el.textContent = text;
-  messagesEl.append(el);
-  scrollToEnd();
-}
-
-function addMessage(message) {
-  const article = document.createElement('article');
-  article.className = message.from === tabId ? 'message mine' : 'message';
-  if (message.demo) article.classList.add('demo');
-  const header = document.createElement('header');
-  const author = document.createElement('strong');
-  author.textContent = message.name;
-  const time = document.createElement('time');
-  if (message.demo) {
-    time.textContent = 'exemplo';
-  } else {
-    time.dateTime = message.at;
-    time.textContent = new Date(message.at).toLocaleTimeString('pt-BR', {
-      hour: '2-digit', minute: '2-digit',
-    });
+  el.className = 'avatar';
+  el.style.background = color;
+  el.textContent = initials(name);
+  if (status) {
+    const dot = document.createElement('span');
+    dot.className = `dot ${status}`;
+    el.append(dot);
   }
-  header.append(author, time);
-  if (message.demo) {
-    const badge = document.createElement('span');
-    badge.className = 'demo-badge';
-    badge.textContent = 'perfil fictício';
-    header.append(badge);
-  }
-  const body = document.createElement('p');
-  body.textContent = message.text;
-  article.append(header, body);
-  messagesEl.append(article);
-  scrollToEnd();
+  return el;
 }
 
-function renderOnline() {
-  const now = Date.now();
-  for (const [id, peer] of peers) {
-    if (now - peer.seenAt > PRESENCE_TTL_MS) peers.delete(id);
-  }
-  const names = [myName, ...[...peers.values()].map((p) => p.name)].filter(Boolean);
-  onlineEl.replaceChildren();
-  onlineCountEl.textContent = String(names.length);
-  for (const name of names) {
-    const item = document.createElement('li');
-    item.textContent = name;
-    onlineEl.append(item);
-  }
-}
-
-function profilesInRoom(room) {
-  return TEST_PROFILES.filter((profile) => profile.room === room);
-}
-
-function renderSimulatedPresence(room) {
-  simulatedOnlineEl.replaceChildren();
-  const profiles = profilesInRoom(room);
-  if (!profiles.length) {
-    const item = document.createElement('li');
-    item.className = 'simulated';
-    item.textContent = 'Nenhum perfil de teste nesta sala.';
-    simulatedOnlineEl.append(item);
-    return;
-  }
-  for (const profile of profiles) {
-    const item = document.createElement('li');
-    item.className = 'simulated is-online';
-    const label = document.createElement('span');
-    label.textContent = `${profile.name} — online (fictício)`;
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'profile-quick';
-    button.textContent = 'Entrar como';
-    button.setAttribute('aria-label', `Entrar rápido como ${profile.name}, perfil fictício de teste`);
-    button.addEventListener('click', () => {
-      nameInput.value = profile.name;
-      roomInput.value = profile.room;
-      join();
-    });
-    item.append(label, button);
-    simulatedOnlineEl.append(item);
-  }
-}
-
-function renderSeedMessages(room) {
-  for (const [name, text] of SEED_MESSAGES[room] || []) {
-    addMessage({ name, text, demo: true, from: 'perfil-teste' });
-  }
-}
-
-function previewRoom(room) {
-  renderSimulatedPresence(room);
-  if (joined) return;
-  messagesEl.replaceChildren();
-  addSystem(`Sala ${room} · mensagens de exemplo dos perfis fictícios.`);
-  renderSeedMessages(room);
-}
-
-function scheduleSimulatedReply() {
-  if (!simulatedRepliesInput.checked) return;
-  const candidates = profilesInRoom(myRoom).filter((profile) => profile.name !== myName);
-  const replies = SIMULATED_REPLIES[myRoom] || [];
-  if (!candidates.length || !replies.length) return;
-  const profile = candidates[replyIndex % candidates.length];
-  const text = replies[replyIndex % replies.length];
-  replyIndex += 1;
-  const roomAtSend = myRoom;
-  clearTimeout(replyTimer);
-  replyTimer = setTimeout(() => {
-    if (!joined || myRoom !== roomAtSend) return;
-    addMessage({ name: profile.name, text, demo: true, from: 'perfil-teste' });
-    alertUser(`Perfil de teste respondeu (${roomAtSend})`, `${profile.name}: ${text.slice(0, 120)}`);
-  }, 900);
-}
-
-// ---- Alertas de uso (só neste navegador, página aberta) ----
-// Sem servidor não há push: uso em outro aparelho ou com a página
-// fechada não alerta. Aqui alertamos outra aba e perfil de teste.
-const ALERT_SETTINGS_KEY = 'chat-demo-alertas';
-const baseTitle = document.title;
-let unreadAlerts = 0;
-let audioContext = null;
-
-function loadAlertSettings() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(ALERT_SETTINGS_KEY) || '{}');
-    if (typeof saved.visual === 'boolean') alertVisualInput.checked = saved.visual;
-    if (typeof saved.sound === 'boolean') alertSoundInput.checked = saved.sound;
-  } catch { /* sem armazenamento: usa o padrão da página */ }
-}
-
-function saveAlertSettings() {
-  try {
-    localStorage.setItem(ALERT_SETTINGS_KEY, JSON.stringify({
-      visual: alertVisualInput.checked, sound: alertSoundInput.checked,
-    }));
-  } catch { /* idem */ }
-}
-
-function updateAlertStatus() {
-  if (typeof Notification === 'undefined') {
-    alertStatusEl.textContent = 'Este navegador não suporta notificações; ficam o alerta visual e o som opcional.';
-  } else if (Notification.permission === 'granted') {
-    alertStatusEl.textContent = 'Notificações do navegador ativadas (só com esta página aberta, neste aparelho).';
-  } else if (Notification.permission === 'denied') {
-    alertStatusEl.textContent = 'Notificações bloqueadas no navegador; ficam o alerta visual e o som opcional.';
-  } else {
-    alertStatusEl.textContent = 'Notificações do navegador ainda não ativadas.';
-  }
-}
-
-function playAlertSound() {
-  try {
-    audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
-    const oscillator = audioContext.createOscillator();
-    const gain = audioContext.createGain();
-    oscillator.frequency.value = 880;
-    gain.gain.setValueAtTime(0.08, audioContext.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.25);
-    oscillator.connect(gain).connect(audioContext.destination);
-    oscillator.start();
-    oscillator.stop(audioContext.currentTime + 0.25);
-  } catch { /* som é opcional: falhar em silêncio */ }
-}
-
-function showToast(title, body) {
-  const toast = document.createElement('div');
-  toast.className = 'toast';
-  const strong = document.createElement('strong');
-  strong.textContent = title;
-  const text = document.createElement('span');
-  text.textContent = body;
-  const close = document.createElement('button');
-  close.type = 'button';
-  close.className = 'toast-close';
-  close.textContent = '×';
-  close.setAttribute('aria-label', 'Fechar alerta');
-  close.addEventListener('click', () => toast.remove());
-  toast.append(strong, text, close);
-  toastsEl.append(toast);
-  setTimeout(() => toast.remove(), 8000);
-}
-
-function alertUser(title, body) {
-  if (alertVisualInput.checked) showToast(title, body);
-  if (alertSoundInput.checked) playAlertSound();
-  if (document.hidden) {
-    unreadAlerts += 1;
-    document.title = `(${unreadAlerts}) ${baseTitle}`;
-    if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-      try { new Notification(title, { body }); } catch { /* notificação é bônus */ }
-    }
-  }
-}
-
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) { unreadAlerts = 0; document.title = baseTitle; }
-});
-window.addEventListener('focus', () => { unreadAlerts = 0; document.title = baseTitle; });
-
-// Monitora as salas conhecidas para alertar uso em outra aba mesmo
-// antes de entrar em uma sala. Sala já aberta é tratada pelo canal
-// principal, então o monitor ignora a sala atual para não duplicar.
-const MONITORED_ROOMS = ['geral', 'dados', 'java', 'estudos'];
-const monitorSeen = new Map(); // tabId -> seenAt
-function startRoomMonitors() {
-  if (typeof BroadcastChannel === 'undefined') return;
-  for (const room of MONITORED_ROOMS) {
-    const monitor = new BroadcastChannel(`chat-demo:${room}`);
-    monitor.addEventListener('message', (event) => {
-      const data = event.data;
-      if (!data || data.from === tabId || data.room !== room) return;
-      if (joined && myRoom === room) return;
-      if (data.type === 'presence' && validText(data.name, 30)) {
-        const seenAt = monitorSeen.get(data.from) || 0;
-        monitorSeen.set(data.from, Date.now());
-        if (Date.now() - seenAt > PRESENCE_TTL_MS) {
-          alertUser('Alguém entrou no chat', `${data.name} entrou na sala ${room} (outra aba deste navegador).`);
-        }
-      } else if (data.type === 'message' && validText(data.name, 30) && validText(data.text, 500)) {
-        alertUser(`Mensagem na sala ${room}`, `${data.name}: ${data.text.slice(0, 120)}`);
+function renderList() {
+  const query = searchEl.value.trim().toLowerCase();
+  listEl.replaceChildren();
+  const groups = [
+    ['Conversas', CONVERSATIONS.filter((c) => c.type === 'direct')],
+    ['Grupos', CONVERSATIONS.filter((c) => c.type === 'group')],
+  ];
+  // Online em destaque primeiro nas conversas individuais.
+  groups[0][1].sort((a, b) =>
+    (PEOPLE[b.members[0]].status === 'online') - (PEOPLE[a.members[0]].status === 'online'));
+  for (const [label, convs] of groups) {
+    const visible = convs.filter((c) => convName(c).toLowerCase().includes(query));
+    if (!visible.length) continue;
+    const heading = document.createElement('p');
+    heading.className = 'section-label';
+    heading.textContent = label;
+    listEl.append(heading);
+    for (const conv of visible) {
+      const msgs = messagesOf(conv);
+      const last = msgs[msgs.length - 1];
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = `conv${conv.id === activeId ? ' active' : ''}`;
+      button.setAttribute('role', 'option');
+      button.setAttribute('aria-selected', String(conv.id === activeId));
+      const status = conv.type === 'direct' ? PEOPLE[conv.members[0]].status : null;
+      button.append(makeAvatar(convName(conv), convColor(conv), status));
+      const body = document.createElement('div');
+      body.className = 'conv-body';
+      const top = document.createElement('div');
+      top.className = 'conv-top';
+      const name = document.createElement('span');
+      name.className = 'conv-name';
+      name.textContent = convName(conv);
+      const time = document.createElement('span');
+      time.className = 'conv-time';
+      time.textContent = last ? last.time : '';
+      top.append(name, time);
+      const preview = document.createElement('div');
+      preview.className = 'conv-preview';
+      preview.textContent = last
+        ? `${last.who === 'me' ? 'Você: ' : conv.type === 'group' ? `${PEOPLE[last.who].name.split(' ')[0]}: ` : ''}${last.text}`
+        : '';
+      body.append(top, preview);
+      button.append(body);
+      if (conv.unread > 0 && conv.id !== activeId) {
+        const badge = document.createElement('span');
+        badge.className = 'badge';
+        badge.textContent = String(conv.unread);
+        badge.setAttribute('aria-label', `${conv.unread} mensagens não lidas`);
+        button.append(badge);
       }
-    });
+      button.addEventListener('click', () => openConversation(conv.id));
+      listEl.append(button);
+    }
   }
-}
-
-// ---- Cadastro local (só neste navegador) ----
-// Senha opcional de demonstração: guardamos só hash SHA-256 com salt,
-// nunca o texto. Isto não é conta real nem protege contra quem tem
-// acesso a este navegador — por isso nada de senha de verdade.
-const LOCAL_PROFILES_KEY = 'chat-demo-cadastros-v1';
-
-function loadLocalProfiles() {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(LOCAL_PROFILES_KEY) || '[]');
-    return Array.isArray(parsed) ? parsed.filter((p) => p && validText(p.name, 30)) : [];
-  } catch { return []; }
-}
-
-function saveLocalProfiles(profiles) {
-  localStorage.setItem(LOCAL_PROFILES_KEY, JSON.stringify(profiles));
-}
-
-async function hashPassword(password, salt) {
-  const bytes = new TextEncoder().encode(`${salt}:${password}`);
-  const digest = await crypto.subtle.digest('SHA-256', bytes);
-  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
-}
-
-function randomSalt() {
-  return [...crypto.getRandomValues(new Uint8Array(16))]
-    .map((b) => b.toString(16).padStart(2, '0')).join('');
-}
-
-function renderLocalProfiles() {
-  const profiles = loadLocalProfiles();
-  localProfileListEl.replaceChildren();
-  if (!profiles.length) {
+  if (!listEl.children.length) {
     const empty = document.createElement('p');
-    empty.className = 'profile-bio';
-    empty.textContent = 'Nenhum cadastro local ainda. Crie o primeiro acima — fica só neste navegador.';
-    localProfileListEl.append(empty);
-    return;
-  }
-  for (const profile of profiles) {
-    const card = document.createElement('article');
-    card.className = 'profile-card';
-    if (joined && myName === profile.name && myRoom === profile.room) card.classList.add('selected');
-    const top = document.createElement('div');
-    top.className = 'profile-top';
-    const avatar = document.createElement('span');
-    avatar.className = 'avatar';
-    avatar.setAttribute('aria-hidden', 'true');
-    avatar.textContent = profile.name.charAt(0).toUpperCase();
-    const heading = document.createElement('div');
-    const name = document.createElement('strong');
-    name.textContent = profile.name;
-    const role = document.createElement('span');
-    role.className = 'profile-role';
-    role.textContent = profile.hash ? 'Cadastro local com senha da demo' : 'Cadastro local sem senha';
-    heading.append(name, role);
-    top.append(avatar, heading);
-    const meta = document.createElement('p');
-    meta.className = 'profile-meta';
-    meta.textContent = `Sala favorita: ${profile.room} · só neste navegador`;
-    const bio = document.createElement('p');
-    bio.className = 'profile-bio';
-    bio.textContent = profile.bio || 'Sem bio.';
-    const enter = document.createElement('button');
-    enter.type = 'button';
-    enter.className = 'profile-join';
-    enter.textContent = `Entrar como ${profile.name.split(' ')[0]}`;
-    enter.addEventListener('click', () => enterAsLocalProfile(profile));
-    const remove = document.createElement('button');
-    remove.type = 'button';
-    remove.className = 'profile-remove';
-    remove.textContent = 'Excluir cadastro local';
-    remove.addEventListener('click', () => {
-      saveLocalProfiles(loadLocalProfiles().filter((p) => p.name !== profile.name));
-      registerStatusEl.textContent = `Cadastro local “${profile.name}” excluído deste navegador.`;
-      renderLocalProfiles();
-    });
-    card.append(top, meta, bio, enter, remove);
-    localProfileListEl.append(card);
+    empty.className = 'section-label';
+    empty.textContent = 'Nenhuma conversa encontrada.';
+    listEl.append(empty);
   }
 }
 
-async function enterAsLocalProfile(profile) {
-  if (profile.hash) {
-    const typed = regPasswordInput.value;
-    if (!typed) {
-      registerStatusEl.textContent = `“${profile.name}” tem senha da demo: digite no campo de senha acima e clique de novo.`;
-      regPasswordInput.focus();
-      return;
-    }
-    if (await hashPassword(typed, profile.salt) !== profile.hash) {
-      registerStatusEl.textContent = 'Senha da demo não confere para esse cadastro local.';
-      return;
-    }
-  }
-  nameInput.value = profile.name;
-  roomInput.value = profile.room;
-  join();
-  renderLocalProfiles();
-}
-
-async function registerLocalProfile() {
-  const name = regNameInput.value.trim();
-  const room = regRoomInput.value.trim().toLowerCase();
-  const bio = regBioInput.value.trim().slice(0, 80);
-  const password = regPasswordInput.value;
-  if (name.length < 2 || name.length > 30) {
-    registerStatusEl.textContent = 'Nome do cadastro: 2 a 30 letras.';
-    return;
-  }
-  if (!/^[a-z0-9-]{2,30}$/.test(room)) {
-    registerStatusEl.textContent = 'Sala favorita: 2 a 30 letras minúsculas, números ou hífen.';
-    return;
-  }
-  const profiles = loadLocalProfiles();
-  if (profiles.some((p) => p.name.toLowerCase() === name.toLowerCase())) {
-    registerStatusEl.textContent = `Já existe cadastro local “${name}” neste navegador.`;
-    return;
-  }
-  const profile = { name, room, bio, createdAt: new Date().toISOString() };
-  if (password) {
-    if (!crypto.subtle) {
-      registerStatusEl.textContent = 'Este navegador não oferece hash seguro aqui; cadastre sem senha da demo.';
-      return;
-    }
-    profile.salt = randomSalt();
-    profile.hash = await hashPassword(password, profile.salt);
-  }
-  profiles.push(profile);
-  try {
-    saveLocalProfiles(profiles);
-  } catch {
-    registerStatusEl.textContent = 'Não consegui salvar neste navegador (armazenamento indisponível).';
-    return;
-  }
-  regPasswordInput.value = '';
-  registerStatusEl.textContent = `Cadastro local “${name}” criado neste navegador${profile.hash ? ' com senha da demo guardada só como hash' : ' sem senha'}. Clique em Entrar no card dele.`;
-  renderLocalProfiles();
-}
-
-function historyKey(room) { return `chat-demo-historico:${room}`; }
-
-function loadHistory(room) {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(historyKey(room)) || '[]');
-    return Array.isArray(parsed) ? parsed.slice(-HISTORY_LIMIT) : [];
-  } catch { return []; }
-}
-
-function saveToHistory(room, message) {
-  try {
-    const history = loadHistory(room);
-    if (!history.some((m) => m.id === message.id)) history.push(message);
-    localStorage.setItem(historyKey(room), JSON.stringify(history.slice(-HISTORY_LIMIT)));
-  } catch { /* armazenamento cheio/indisponível: demo segue sem histórico */ }
-}
-
-function validText(value, max) {
-  return typeof value === 'string' && value.trim().length >= 1 && value.length <= max;
-}
-
-function handleEvent(data) {
-  if (!data || data.room !== myRoom || data.from === tabId) return;
-  if (data.type === 'presence' && validText(data.name, 30)) {
-    const isNew = !peers.has(data.from);
-    peers.set(data.from, { name: data.name, seenAt: Date.now() });
-    if (isNew) {
-      addSystem(`${data.name} entrou na sala ${myRoom}.`);
-      alertUser('Alguém entrou no chat', `${data.name} entrou na sala ${myRoom} (outra aba deste navegador).`);
-    }
-    renderOnline();
-  } else if (data.type === 'leave' && validText(data.name, 30)) {
-    peers.delete(data.from);
-    addSystem(`${data.name} saiu da sala ${myRoom}.`);
-    renderOnline();
-  } else if (data.type === 'message' && validText(data.name, 30) && validText(data.text, 500)) {
-    addMessage(data);
-    saveToHistory(myRoom, data);
-    alertUser(`Mensagem na sala ${myRoom}`, `${data.name}: ${data.text.slice(0, 120)}`);
-  }
-}
-
-function announce(type) {
-  if (channel) channel.postMessage({ type, room: myRoom, name: myName, from: tabId });
-}
-
-function join() {
-  const name = nameInput.value.trim();
-  const room = roomInput.value.trim().toLowerCase();
-  if (name.length < 2 || name.length > 30) { setStatus('Digite um apelido de 2 a 30 letras.'); return; }
-  if (!/^[a-z0-9-]{2,30}$/.test(room)) { setStatus('Sala: 2 a 30 letras minúsculas, números ou hífen.'); return; }
-  if (typeof BroadcastChannel === 'undefined') {
-    setStatus('Este navegador não suporta a demo entre abas (BroadcastChannel).');
-    return;
-  }
-
-  if (channel && myRoom) announce('leave');
-  if (channel) channel.close();
-  clearInterval(heartbeat);
-  clearTimeout(replyTimer);
-  peers.clear();
-
-  myName = name;
-  myRoom = room;
-  joined = true;
-  channel = new BroadcastChannel(`chat-demo:${room}`);
-  channel.addEventListener('message', (event) => handleEvent(event.data));
-
+function renderMessages() {
+  const conv = convById(activeId);
   messagesEl.replaceChildren();
-  addSystem(`Você entrou na sala ${room} como ${name}.`);
-  renderSeedMessages(room);
-  for (const message of loadHistory(room)) {
-    if (validText(message.name, 30) && validText(message.text, 500)) addMessage(message);
+  for (const msg of messagesOf(conv)) {
+    const mine = msg.who === 'me';
+    const person = mine ? null : PEOPLE[msg.who];
+    const row = document.createElement('article');
+    row.className = `msg${mine ? ' mine' : ''}`;
+    row.append(makeAvatar(mine ? myName : person.name, mine ? '#5b5fc7' : person.color));
+    const wrap = document.createElement('div');
+    const meta = document.createElement('div');
+    meta.className = 'msg-meta';
+    const author = document.createElement('strong');
+    author.textContent = mine ? myName : person.name;
+    meta.append(author, document.createTextNode(` · ${msg.time}${mine ? '' : ' · chatbot fictício'}`));
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    bubble.textContent = msg.text;
+    wrap.append(meta, bubble);
+    row.append(wrap);
+    messagesEl.append(row);
   }
-  renderOnline();
-  renderSimulatedPresence(room);
-  renderLocalProfiles();
-  setStatus(`Na sala “${room}” como ${name}.`);
-  setComposerEnabled(true);
-  announce('presence');
-  heartbeat = setInterval(() => { announce('presence'); renderOnline(); }, 2000);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
 }
 
-function sendMessage() {
-  const text = textInput.value.trim();
-  if (!text || text.length > 500 || !channel) return;
+function renderPanelHead() {
+  const conv = convById(activeId);
+  panelNameEl.textContent = convName(conv);
+  panelAvatarEl.replaceChildren();
+  panelAvatarEl.style.background = convColor(conv);
+  panelAvatarEl.textContent = initials(convName(conv));
+  if (conv.type === 'group') {
+    panelMetaEl.textContent = `${conv.members.length + 1} participantes · grupo com chatbots fictícios`;
+  } else {
+    const person = PEOPLE[conv.members[0]];
+    const statusText = person.status === 'online' ? 'online' : person.status === 'away' ? 'ausente' : 'offline';
+    panelMetaEl.textContent = `${statusText} · ${person.role.toLowerCase()} · chatbot fictício`;
+    const dot = document.createElement('span');
+    dot.className = `dot ${person.status}`;
+    panelAvatarEl.append(dot);
+  }
+}
+
+function openConversation(id) {
+  activeId = id;
+  convById(id).unread = 0;
+  appEl.classList.add('open');
+  renderList();
+  renderPanelHead();
+  renderMessages();
+  textEl.focus();
+}
+
+function botReply(person, userText) {
+  for (const [pattern, answer] of KEYWORDS) {
+    if (pattern.test(userText)) return answer;
+  }
+  const line = person.lines[replyCount % person.lines.length];
+  return `Entendi, ${myName.split(' ')[0]}. Falando de ${person.topic}: ${line}`;
+}
+
+function scheduleReplies(conv, userText) {
+  // Grupo: dois membros respondem em sequência. Individual: o perfil responde.
+  const responders = conv.type === 'group'
+    ? [conv.members[replyCount % conv.members.length], conv.members[(replyCount + 1) % conv.members.length]]
+    : [conv.members[0]];
+  replyCount += 1;
+  responders.forEach((memberId, index) => {
+    const person = PEOPLE[memberId];
+    setTimeout(() => {
+      if (activeId === conv.id) {
+        typingEl.hidden = false;
+        typingEl.textContent = `${person.name.split(' ')[0]} está digitando…`;
+      }
+    }, 500 + index * 1600);
+    setTimeout(() => {
+      typingEl.hidden = true;
+      const text = index === 0
+        ? botReply(person, userText)
+        : `Concordo com o que foi dito. E completo: ${person.lines[replyCount % person.lines.length]}`;
+      messagesOf(conv).push({ who: memberId, text, time: nowTime() });
+      saveStore();
+      if (activeId === conv.id) renderMessages(); else conv.unread += 1;
+      renderList();
+    }, 1400 + index * 1600);
+  });
+}
+
+composerEl.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const text = textEl.value.trim();
+  if (!text || text.length > 500) return;
   const now = Date.now();
   recentSends = recentSends.filter((t) => now - t < 10000);
-  if (recentSends.length >= 20) { setStatus('Calma: limite de 20 mensagens a cada 10 segundos.'); return; }
+  if (recentSends.length >= 20) return;
   recentSends.push(now);
-  const message = {
-    type: 'message', room: myRoom, name: myName, text,
-    from: tabId, id: `${tabId}-${now}`, at: new Date(now).toISOString(),
-  };
-  addMessage(message);
-  saveToHistory(myRoom, message);
-  channel.postMessage(message);
-  textInput.value = '';
-  textInput.focus();
-  scheduleSimulatedReply();
-}
-
-joinButton.addEventListener('click', join);
-sendButton.addEventListener('click', sendMessage);
-textInput.addEventListener('keydown', (event) => { if (event.key === 'Enter') sendMessage(); });
-nameInput.addEventListener('keydown', (event) => { if (event.key === 'Enter') join(); });
-roomInput.addEventListener('keydown', (event) => { if (event.key === 'Enter') join(); });
-roomInput.addEventListener('input', () => {
-  const room = roomInput.value.trim().toLowerCase();
-  if (/^[a-z0-9-]{2,30}$/.test(room)) previewRoom(room);
+  const conv = convById(activeId);
+  messagesOf(conv).push({ who: 'me', text, time: nowTime() });
+  saveStore();
+  textEl.value = '';
+  renderMessages();
+  renderList();
+  scheduleReplies(conv, text);
 });
-window.addEventListener('beforeunload', () => announce('leave'));
 
-registerButton.addEventListener('click', registerLocalProfile);
-alertVisualInput.addEventListener('change', saveAlertSettings);
-alertSoundInput.addEventListener('change', () => {
-  saveAlertSettings();
-  if (alertSoundInput.checked) playAlertSound();
-});
-alertNotifyButton.addEventListener('click', async () => {
-  if (typeof Notification === 'undefined') { updateAlertStatus(); return; }
-  try { await Notification.requestPermission(); } catch { /* usuário decide */ }
-  updateAlertStatus();
-  if (Notification.permission === 'granted') {
-    alertUser('Alertas ativados', 'Vou avisar quando alguém usar o chat neste navegador.');
+searchEl.addEventListener('input', renderList);
+document.querySelector('#back').addEventListener('click', () => appEl.classList.remove('open'));
+
+// Cadastro local: só o nome, neste navegador.
+const regNameEl = document.querySelector('#reg-name');
+const regStatusEl = document.querySelector('#register-status');
+regNameEl.value = myName === 'Paulo' ? '' : myName;
+document.querySelector('#register').addEventListener('click', () => {
+  const name = regNameEl.value.trim();
+  if (name.length < 2 || name.length > 30) {
+    regStatusEl.textContent = 'Nome de 2 a 30 letras.';
+    return;
   }
+  myName = name;
+  try { localStorage.setItem(NAME_KEY, name); } catch { /* segue sem salvar */ }
+  regStatusEl.textContent = `Pronto, ${name.split(' ')[0]}. Nome salvo neste navegador.`;
+  renderMessages();
+  renderList();
 });
 
 for (const [buttonId, dialogId] of [['open-register', 'register-dialog'], ['open-info', 'info-dialog']]) {
@@ -577,8 +330,6 @@ for (const [buttonId, dialogId] of [['open-register', 'register-dialog'], ['open
   dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
 }
 
-loadAlertSettings();
-updateAlertStatus();
-renderLocalProfiles();
-previewRoom(roomInput.value.trim().toLowerCase() || 'geral');
-startRoomMonitors();
+renderList();
+renderPanelHead();
+renderMessages();

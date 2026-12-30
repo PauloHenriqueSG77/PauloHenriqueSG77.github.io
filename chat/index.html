@@ -3,64 +3,53 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chat em tempo real — demo · Paulo Henrique ツ</title>
-<meta name="description" content="Demo hospedada do chat com salas de Paulo Henrique: conversa entre abas do mesmo navegador.">
+<title>Chat — demo · Paulo Henrique ツ</title>
+<meta name="description" content="Demo de chat com conversas individuais, grupos e perfis chatbot fictícios que respondem.">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <nav class="navbar" aria-label="Navegação do chat">
-  <a class="brand" href="../">Paulo H ツ</a>
+  <a class="brand" href="../">Paulo H ツ <span>Chat</span></a>
   <div class="nav-actions">
     <button id="open-register" type="button">Cadastro</button>
     <button id="open-info" type="button" class="nav-secondary">Informações importantes</button>
   </div>
 </nav>
 
-<main class="layout">
-  <header class="hero">
-    <h1>Chat em tempo real</h1>
-    <p>Escolha um apelido, entre na sala e converse.</p>
-  </header>
-
-  <div id="toasts" class="toasts" aria-live="polite" aria-label="Alertas do chat"></div>
-
-  <section class="join" id="sala" aria-label="Entrar na sala">
-    <label>Apelido
-      <input id="name" type="text" maxlength="30" autocomplete="nickname" placeholder="Ex.: Paulo">
-    </label>
-    <label>Sala
-      <input id="room" type="text" maxlength="30" value="geral" list="rooms">
-      <datalist id="rooms">
-        <option value="geral"></option>
-        <option value="dados"></option>
-        <option value="java"></option>
-        <option value="estudos"></option>
-      </datalist>
-    </label>
-    <button id="join" type="button">Entrar</button>
-    <p id="status" role="status">Desconectado.</p>
-  </section>
-
-  <section class="chat" aria-label="Conversa">
-    <aside>
-      <h2>Online <span id="online-count">0</span></h2>
-      <ul id="online"></ul>
-      <h2 class="aside-spaced">Para testar</h2>
-      <ul id="simulated-online"></ul>
-    </aside>
-    <div class="conversation">
-      <div id="messages" aria-live="polite"></div>
-      <div class="composer">
-        <input id="text" type="text" maxlength="500" placeholder="Escreva uma mensagem…" disabled>
-        <button id="send" type="button" disabled>Enviar</button>
-      </div>
+<main class="app" id="app">
+  <aside class="sidebar" aria-label="Conversas">
+    <div class="sidebar-head">
+      <h1>Chat</h1>
+      <label class="search">
+        <span class="sr-only">Buscar conversa</span>
+        <input id="search" type="search" placeholder="Buscar pessoas e grupos…" autocomplete="off">
+      </label>
+      <p class="online-highlight"><span class="dot online" aria-hidden="true"></span> Carla e Felipe online agora <small>(perfis fictícios)</small></p>
     </div>
-  </section>
+    <div id="conversation-list" class="conversation-list" role="listbox" aria-label="Lista de conversas"></div>
+    <footer class="sidebar-foot">
+      <span><a href="../">Portfólio</a> · <a href="../blog/">Blog</a></span>
+      <span class="oguro">oguro</span>
+    </footer>
+  </aside>
 
-  <footer>
-    <span><a href="../">Portfólio</a> · <a href="../blog/">Blog</a></span>
-    <span class="oguro">oguro</span>
-  </footer>
+  <section class="panel" aria-label="Conversa aberta">
+    <header class="panel-head">
+      <button id="back" type="button" class="back" aria-label="Voltar para a lista de conversas">←</button>
+      <div id="panel-avatar" class="avatar large" aria-hidden="true">C</div>
+      <div class="panel-title">
+        <h2 id="panel-name">Carla (teste)</h2>
+        <p id="panel-meta">online · perfil chatbot fictício</p>
+      </div>
+    </header>
+    <div id="messages" class="messages" aria-live="polite"></div>
+    <p id="typing" class="typing" hidden></p>
+    <form id="composer" class="composer">
+      <label class="sr-only" for="text">Mensagem</label>
+      <input id="text" type="text" maxlength="500" placeholder="Digite uma mensagem…" autocomplete="off">
+      <button id="send" type="submit" aria-label="Enviar mensagem">➤</button>
+    </form>
+  </section>
 </main>
 
 <dialog id="register-dialog" aria-labelledby="register-title">
@@ -68,27 +57,14 @@
     <h2 id="register-title">Cadastro</h2>
     <button type="button" class="dialog-close" data-close aria-label="Fechar cadastro">×</button>
   </div>
-  <p class="dialog-note">Cadastro só neste navegador, para entrar rápido depois. Senha opcional de demonstração, guardada apenas como hash com salt. Não use senha real.</p>
-  <div class="form-grid">
-    <label>Nome
-      <input id="reg-name" type="text" maxlength="30" autocomplete="nickname" placeholder="Ex.: Paulo">
-    </label>
-    <label>Sala favorita
-      <input id="reg-room" type="text" maxlength="30" value="geral" list="rooms">
-    </label>
-    <label>Bio curta
-      <input id="reg-bio" type="text" maxlength="80" placeholder="Ex.: Análise de dados em formação">
-    </label>
-    <label>Senha da demo (opcional)
-      <input id="reg-password" type="password" maxlength="64" autocomplete="new-password" placeholder="Não use senha real">
-    </label>
-  </div>
+  <p class="dialog-note">Cadastro só neste navegador, para usar seu nome nas conversas da demo. Sem senha, sem servidor, nada sai deste aparelho.</p>
+  <label class="field">Seu nome
+    <input id="reg-name" type="text" maxlength="30" autocomplete="nickname" placeholder="Ex.: Paulo">
+  </label>
   <div class="form-actions">
-    <button id="register" type="button">Cadastrar</button>
+    <button id="register" type="button">Salvar nome</button>
     <p id="register-status" role="status"></p>
   </div>
-  <h3 class="subhead">Meus cadastros</h3>
-  <div id="local-profile-list" class="profile-grid"></div>
 </dialog>
 
 <dialog id="info-dialog" aria-labelledby="info-title">
@@ -97,21 +73,12 @@
     <button type="button" class="dialog-close" data-close aria-label="Fechar informações">×</button>
   </div>
   <ul class="info-list">
-    <li>Esta demo conversa entre <strong>abas do mesmo navegador</strong>. Pessoas em outros aparelhos não se veem aqui.</li>
-    <li>Carla (teste) e Felipe (teste) são os <strong>dois perfis fictícios online</strong> para testar; não são pessoas reais.</li>
-    <li>Apelido não é identidade. Não compartilhe dados sensíveis nem use senha real.</li>
-    <li>Cadastro e histórico ficam só neste navegador.</li>
+    <li>Todos os perfis são <strong>chatbots fictícios</strong> que respondem nesta página — não são pessoas reais.</li>
+    <li>Demo <strong>local</strong>: conversas e cadastro ficam só neste navegador. Pessoas em outros aparelhos não participam.</li>
+    <li>Carla e Felipe ficam <strong>online em destaque</strong>; os outros perfis também respondem quando você manda mensagem.</li>
+    <li>Não compartilhe dados sensíveis. Apelido não é identidade.</li>
     <li>A versão multiusuário real é o servidor WebSocket do <a href="https://github.com/PauloHenriqueSG77/chat-tempo-real">repositório no GitHub</a>.</li>
   </ul>
-  <h3 class="subhead">Alertas</h3>
-  <p class="dialog-note">Avisa quando alguém entra ou manda mensagem em outra aba deste navegador, ou quando um perfil de teste responde. Sem servidor, não alerta outro aparelho nem com a página fechada.</p>
-  <div class="alert-options">
-    <label class="check"><input id="alert-visual" type="checkbox" checked> Alerta visual</label>
-    <label class="check"><input id="alert-sound" type="checkbox"> Som curto</label>
-    <label class="check"><input id="simulated-replies" type="checkbox" checked> Respostas simuladas</label>
-    <button id="alert-notify" type="button">Ativar notificações</button>
-    <p id="alert-status" role="status"></p>
-  </div>
 </dialog>
 
 <script src="app.js"></script>
