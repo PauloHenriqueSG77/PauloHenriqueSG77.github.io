@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" font-family="system-ui,sans-serif">
+<rect width="800" height="450" fill="#17131F"/>
+<text x="40" y="58" font-size="30" font-weight="800" fill="#F5F1EA">Cohort · o cliente volta?</text>
+<text x="40" y="92" font-size="17" fill="#B8B0C4">93.357 clientes · retenção mês 1 de só 0,48%</text>
+<g font-size="15" fill="#B8B0C4">
+<text x="40" y="148">mês 0</text><rect x="120" y="130" width="560" height="26" rx="6" fill="#DC2626"/><text x="690" y="148" fill="#F5F1EA" font-weight="700">100%</text>
+<text x="40" y="206">mês 1</text><rect x="120" y="188" width="14" height="26" rx="6" fill="#F97316"/><text x="146" y="206" fill="#F5F1EA">0,48%</text>
+<text x="40" y="264">mês 3</text><rect x="120" y="246" width="10" height="26" rx="6" fill="#F59E0B"/><text x="142" y="264" fill="#F5F1EA">0,26%</text>
+<text x="40" y="322">mês 12</text><rect x="120" y="304" width="8" height="26" rx="6" fill="#B8B0C4"/><text x="140" y="322" fill="#F5F1EA">0,17%</text>
+</g>
+<text x="40" y="386" font-size="16" fill="#B8B0C4">Nenhum mês depois do primeiro passa de 1%.</text>
+<text x="760" y="428" font-size="12" fill="#8f86a3" text-anchor="end">oguro</text>
+</svg>

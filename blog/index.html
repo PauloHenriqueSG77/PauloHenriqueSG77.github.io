@@ -27,6 +27,7 @@ footer{padding:32px 0 48px;text-align:center;color:var(--muted);position:relativ
 </div></header>
 <main><div class="wrap">
 <nav><strong>Posts</strong><ul>
+<li><a href="#cohort-depois-da-primeira-compra-quase-ninguem-volta">Cohort: depois da primeira compra, quase ninguém volta</a></li>
 <li><a href="#rfm-97-compra-uma-vez-so-quem-vale-reativar">RFM: 97% compra uma vez só — quem vale reativar?</a></li>
 <li><a href="#webhook-idempotente-processar-uma-vez-so-mesmo-com-reenvio">Webhook idempotente: processar uma vez só, mesmo com reenvio</a></li>
 <li><a href="#blog-no-ar-site-publico-painel-local">Blog no ar: site público, painel local</a></li>
@@ -40,6 +41,13 @@ footer{padding:32px 0 48px;text-align:center;color:var(--muted);position:relativ
 <li><a href="#operacao-olist-atrasos-receita-e-avaliacoes">Operação Olist: atrasos, receita e avaliações</a></li>
 <li><a href="#bem-vindo-ao-meu-blog">Bem-vindo ao meu blog</a></li>
 </ul></nav>
+<article class="card" id="cohort-depois-da-primeira-compra-quase-ninguem-volta">
+<h2>Cohort: depois da primeira compra, quase ninguém volta</h2>
+<p>Agrupei os clientes da Olist pelo mês da primeira compra (coorte) e medi quantos compram de novo nos meses seguintes, conferindo a matriz inteira em SQL e Pandas: 96.477 pedidos entregues com pagamento e 93.357 clientes únicos.</p>
+<p>O heatmap é quase todo apagado: retenção de 0,48% no mês 1 (421 de 87.213 clientes), 0,26% no mês 3 e nenhum mês depois do primeiro acima de 1%. Só 1,75% volta alguma vez em até seis meses. E não é uma coorte ruim: acontece em todas, de 2017 a 2018, enquanto as coortes novas chegam cada vez maiores.</p>
+<p>Detalhe que aprendi: célula que ainda não pôde ser observada no fim da base fica vazia, nunca zero. Zero afirmaria &quot;ninguém voltou&quot; sem ter dado para saber — é o erro clássico de cohort. Outro detalhe: dos 2.801 que recompram, 1.108 fazem a segunda compra no mesmo mês, então a retenção mensal é ainda menor que os 3,00% de recompra do projeto RFM.</p>
+<p>Recomendação: atacar a segunda compra nos primeiros 90 dias vale mais que caçar cliente novo. Limites honestos: com 97% de compra única, diferença pequena entre coortes é ruído; e pode ser mix de categoria que não se recompra, não insatisfação. Próximo passo seria cohort por categoria.</p>
+</article>
 <article class="card" id="rfm-97-compra-uma-vez-so-quem-vale-reativar">
 <h2>RFM: 97% compra uma vez só — quem vale reativar?</h2>
 <p>Segmentei os clientes da Olist por recência, frequência e valor (RFM), conferindo os mesmos totais em SQL e Pandas: 96.477 pedidos entregues com pagamento, 93.357 clientes únicos e R$ 15.422.461,77 de receita, com referência em 30/08/2018.</p>
