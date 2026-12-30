@@ -3,30 +3,32 @@
 // Catálogo de 20 produtos; servidor local tem os mesmos nomes/preços/estoques no seed.
 // Estoque e pedidos ficam em localStorage — sem servidor, sem cartão real.
 const CATALOG = [
-  { id: 1, name: 'Caderno de estudos', category: 'Papelaria', image: 'img/caderno.svg', alt: 'Ilustração de caderno de estudos laranja', description: 'Caderno pautado para anotações de programação.', price_cents: 2490, stock: 20 },
-  { id: 2, name: 'Caneca Oguro', category: 'Acessórios', image: 'img/caneca.svg', alt: 'Ilustração de caneca escura com assinatura Oguro', description: 'Caneca simples, assinatura discreta no canto.', price_cents: 3990, stock: 12 },
-  { id: 3, name: 'Teclado compacto', category: 'Setup', image: 'img/teclado.svg', alt: 'Ilustração de teclado compacto com teclas azuis', description: 'Teclado para estudar e programar.', price_cents: 14990, stock: 5 },
-  { id: 4, name: 'Mouse sem fio', category: 'Setup', image: 'img/mouse.svg', alt: 'Ilustração de mouse sem fio roxo', description: 'Mouse leve para o dia a dia no computador.', price_cents: 8990, stock: 14 },
-  { id: 5, name: 'Suporte para notebook', category: 'Setup', image: 'img/suporte-notebook.svg', alt: 'Ilustração de notebook em suporte elevado', description: 'Eleva a tela e melhora a postura.', price_cents: 11990, stock: 8 },
-  { id: 6, name: 'Garrafa térmica', category: 'Acessórios', image: 'img/garrafa.svg', alt: 'Ilustração de garrafa térmica verde', description: 'Água ou chá na temperatura por horas.', price_cents: 5490, stock: 18 },
-  { id: 7, name: 'Mochila tech', category: 'Acessórios', image: 'img/mochila.svg', alt: 'Ilustração de mochila tech laranja', description: 'Compartimento para notebook e cabos.', price_cents: 18990, stock: 6 },
-  { id: 8, name: 'Fone de ouvido', category: 'Setup', image: 'img/fone.svg', alt: 'Ilustração de fone de ouvido roxo', description: 'Para aulas, reuniões e foco.', price_cents: 12990, stock: 10 },
-  { id: 9, name: 'Luminária de mesa', category: 'Setup', image: 'img/luminaria.svg', alt: 'Ilustração de luminária de mesa amarela acesa', description: 'Luz para estudar sem forçar a vista.', price_cents: 7990, stock: 9 },
-  { id: 10, name: 'Hub USB-C', category: 'Setup', image: 'img/hub-usb.svg', alt: 'Ilustração de hub USB-C com quatro portas', description: 'Mais portas para periféricos e pendrive.', price_cents: 9990, stock: 11 },
-  { id: 11, name: 'SSD externo 512 GB', category: 'Setup', image: 'img/ssd.svg', alt: 'Ilustração de SSD externo preto e laranja', description: 'Backup rápido dos projetos e estudos.', price_cents: 34990, stock: 4 },
-  { id: 12, name: 'Livro de SQL', category: 'Livros', image: 'img/livro-sql.svg', alt: 'Ilustração de livro azul de SQL', description: 'Consultas, joins e prática de banco de dados.', price_cents: 8990, stock: 15 },
-  { id: 13, name: 'Livro de Java', category: 'Livros', image: 'img/livro-java.svg', alt: 'Ilustração de livro vermelho de Java', description: 'Fundamentos e projetos em Java.', price_cents: 10990, stock: 7 },
-  { id: 14, name: 'Planner semanal', category: 'Papelaria', image: 'img/planner.svg', alt: 'Ilustração de planner semanal rosa com espiral', description: 'Prioridades da semana em uma página.', price_cents: 3490, stock: 22 },
-  { id: 15, name: 'Kit de canetas', category: 'Papelaria', image: 'img/canetas.svg', alt: 'Ilustração de três canetas azuis', description: 'Canetas para anotar e revisar conteúdo.', price_cents: 1990, stock: 30 },
-  { id: 16, name: 'Webcam HD', category: 'Setup', image: 'img/webcam.svg', alt: 'Ilustração de webcam HD', description: 'Imagem clara para reuniões e aulas.', price_cents: 15990, stock: 6 },
-  { id: 17, name: 'Apoio de pulso', category: 'Setup', image: 'img/apoio-pulso.svg', alt: 'Ilustração de apoio de pulso verde', description: 'Conforto para longas sessões no teclado.', price_cents: 4490, stock: 16 },
-  { id: 18, name: 'Camiseta dev', category: 'Acessórios', image: 'img/camiseta.svg', alt: 'Ilustração de camiseta verde com símbolo de código', description: 'Camiseta simples com símbolo de código.', price_cents: 6990, stock: 13 },
-  { id: 19, name: 'Adesivos dev', category: 'Papelaria', image: 'img/adesivos.svg', alt: 'Ilustração de adesivos coloridos de tecnologia', description: 'Adesivos para notebook e caderno.', price_cents: 1490, stock: 40 },
-  { id: 20, name: 'Carregador rápido', category: 'Setup', image: 'img/carregador.svg', alt: 'Ilustração de carregador rápido roxo com raio', description: 'Carga rápida para celular e acessórios.', price_cents: 6490, stock: 17 },
+  { id: 1, name: 'Caderno de estudos', category: 'Papelaria', image: 'img/caderno.svg', alt: 'Foto gerada por IA de caderno de estudos laranja', description: 'Caderno pautado para anotações de programação.', price_cents: 2490, stock: 20 },
+  { id: 2, name: 'Caneca Oguro', category: 'Acessórios', image: 'img/caneca.svg', alt: 'Foto gerada por IA de caneca escura com assinatura Oguro', description: 'Caneca simples, assinatura discreta no canto.', price_cents: 3990, stock: 12 },
+  { id: 3, name: 'Teclado compacto', category: 'Setup', image: 'img/teclado.svg', alt: 'Foto gerada por IA de teclado compacto com teclas azuis', description: 'Teclado para estudar e programar.', price_cents: 14990, stock: 5 },
+  { id: 4, name: 'Mouse sem fio', category: 'Setup', image: 'img/mouse.svg', alt: 'Foto gerada por IA de mouse sem fio roxo', description: 'Mouse leve para o dia a dia no computador.', price_cents: 8990, stock: 14 },
+  { id: 5, name: 'Suporte para notebook', category: 'Setup', image: 'img/suporte-notebook.svg', alt: 'Foto gerada por IA de notebook em suporte elevado', description: 'Eleva a tela e melhora a postura.', price_cents: 11990, stock: 8 },
+  { id: 6, name: 'Garrafa térmica', category: 'Acessórios', image: 'img/garrafa.svg', alt: 'Foto gerada por IA de garrafa térmica verde', description: 'Água ou chá na temperatura por horas.', price_cents: 5490, stock: 18 },
+  { id: 7, name: 'Mochila tech', category: 'Acessórios', image: 'img/mochila.svg', alt: 'Foto gerada por IA de mochila tech laranja', description: 'Compartimento para notebook e cabos.', price_cents: 18990, stock: 6 },
+  { id: 8, name: 'Fone de ouvido', category: 'Setup', image: 'img/fone.svg', alt: 'Foto gerada por IA de fone de ouvido roxo', description: 'Para aulas, reuniões e foco.', price_cents: 12990, stock: 10 },
+  { id: 9, name: 'Luminária de mesa', category: 'Setup', image: 'img/luminaria.svg', alt: 'Foto gerada por IA de luminária de mesa amarela acesa', description: 'Luz para estudar sem forçar a vista.', price_cents: 7990, stock: 9 },
+  { id: 10, name: 'Hub USB-C', category: 'Setup', image: 'img/hub-usb.svg', alt: 'Foto gerada por IA de hub USB-C com quatro portas', description: 'Mais portas para periféricos e pendrive.', price_cents: 9990, stock: 11 },
+  { id: 11, name: 'SSD externo 512 GB', category: 'Setup', image: 'img/ssd.svg', alt: 'Foto gerada por IA de SSD externo preto e laranja', description: 'Backup rápido dos projetos e estudos.', price_cents: 34990, stock: 4 },
+  { id: 12, name: 'Livro de SQL', category: 'Livros', image: 'img/livro-sql.svg', alt: 'Foto gerada por IA de livro azul de SQL', description: 'Consultas, joins e prática de banco de dados.', price_cents: 8990, stock: 15 },
+  { id: 13, name: 'Livro de Java', category: 'Livros', image: 'img/livro-java.svg', alt: 'Foto gerada por IA de livro vermelho de Java', description: 'Fundamentos e projetos em Java.', price_cents: 10990, stock: 7 },
+  { id: 14, name: 'Planner semanal', category: 'Papelaria', image: 'img/planner.svg', alt: 'Foto gerada por IA de planner semanal rosa com espiral', description: 'Prioridades da semana em uma página.', price_cents: 3490, stock: 22 },
+  { id: 15, name: 'Kit de canetas', category: 'Papelaria', image: 'img/canetas.svg', alt: 'Foto gerada por IA de três canetas azuis', description: 'Canetas para anotar e revisar conteúdo.', price_cents: 1990, stock: 30 },
+  { id: 16, name: 'Webcam HD', category: 'Setup', image: 'img/webcam.svg', alt: 'Foto gerada por IA de webcam HD', description: 'Imagem clara para reuniões e aulas.', price_cents: 15990, stock: 6 },
+  { id: 17, name: 'Apoio de pulso', category: 'Setup', image: 'img/apoio-pulso.svg', alt: 'Foto gerada por IA de apoio de pulso verde', description: 'Conforto para longas sessões no teclado.', price_cents: 4490, stock: 16 },
+  { id: 18, name: 'Camiseta dev', category: 'Acessórios', image: 'img/camiseta.svg', alt: 'Foto gerada por IA de camiseta verde com símbolo de código', description: 'Camiseta simples com símbolo de código.', price_cents: 6990, stock: 13 },
+  { id: 19, name: 'Adesivos dev', category: 'Papelaria', image: 'img/adesivos.svg', alt: 'Foto gerada por IA de adesivos coloridos de tecnologia', description: 'Adesivos para notebook e caderno.', price_cents: 1490, stock: 40 },
+  { id: 20, name: 'Carregador rápido', category: 'Setup', image: 'img/carregador.svg', alt: 'Foto gerada por IA de carregador rápido roxo com raio', description: 'Carga rápida para celular e acessórios.', price_cents: 6490, stock: 17 },
 ];
 const STOCK_KEY = 'loja-demo-estoque';
 const ORDERS_KEY = 'loja-demo-pedidos';
 const MAX_QTY = 10;
+const PAGE_SIZE = 6;
+let currentPage = 1;
 
 const money = (c) => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const el = (id) => document.getElementById(id);
@@ -61,14 +63,21 @@ function renderProducts() {
   const visible = CATALOG.filter((p) =>
     (category === 'Todas' || p.category === category) &&
     (!query || `${p.name} ${p.description} ${p.category}`.toLowerCase().includes(query)));
-  el('count').textContent = `${visible.length} de ${CATALOG.length} produtos`;
+  const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+  currentPage = Math.min(Math.max(1, currentPage), totalPages);
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const pageItems = visible.slice(start, start + PAGE_SIZE);
+  el('count').textContent = visible.length
+    ? `Mostrando ${start + 1}–${start + pageItems.length} de ${visible.length} produtos · Página ${currentPage} de ${totalPages}`
+    : `0 de ${CATALOG.length} produtos`;
+  renderPagination(totalPages);
   if (!visible.length) {
     const empty = document.createElement('p');
     empty.textContent = 'Nenhum produto encontrado. Tente outra busca ou categoria.';
     box.append(empty);
     return;
   }
-  for (const p of visible) {
+  for (const p of pageItems) {
     const card = document.createElement('article');
     card.className = 'card';
     const img = document.createElement('img');
@@ -76,7 +85,7 @@ function renderProducts() {
     img.src = p.image;
     img.alt = p.alt;
     img.width = 440;
-    img.height = 330;
+    img.height = 587;
     img.loading = 'lazy';
     const tag = document.createElement('span');
     tag.className = 'tag';
@@ -100,6 +109,37 @@ function renderProducts() {
     card.append(img, tag, h, d, price, b);
     box.append(card);
   }
+}
+
+function renderPagination(totalPages) {
+  const nav = el('pagination');
+  nav.replaceChildren();
+  if (totalPages <= 1) return;
+  const makeButton = (label, page, { disabled = false, current = false } = {}) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = current ? 'page-btn current' : 'page-btn ghost';
+    b.textContent = label;
+    b.disabled = disabled;
+    if (current) b.setAttribute('aria-current', 'page');
+    if (!disabled && !current) {
+      b.addEventListener('click', () => {
+        currentPage = page;
+        renderProducts();
+        const target = [...el('pagination').querySelectorAll('button')]
+          .find((x) => x.textContent === label) || el('pagination').querySelector('[aria-current="page"]');
+        if (target) target.focus();
+      });
+    }
+    return b;
+  };
+  nav.append(makeButton('Anterior', currentPage - 1, { disabled: currentPage === 1 }));
+  for (let page = 1; page <= totalPages; page += 1) {
+    const b = makeButton(String(page), page, { current: page === currentPage });
+    b.setAttribute('aria-label', `Página ${page}`);
+    nav.append(b);
+  }
+  nav.append(makeButton('Próxima', currentPage + 1, { disabled: currentPage === totalPages }));
 }
 
 function renderCart() {
@@ -184,8 +224,8 @@ el('reset').addEventListener('click', () => {
   renderAll();
 });
 
-el('search').addEventListener('input', renderProducts);
-el('category').addEventListener('change', renderProducts);
+el('search').addEventListener('input', () => { currentPage = 1; renderProducts(); });
+el('category').addEventListener('change', () => { currentPage = 1; renderProducts(); });
 renderAll();
 
 const infoDialog = el('info-dialog');
