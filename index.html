@@ -25,6 +25,9 @@ section{padding:44px 0}
 h2{font-size:clamp(1.6rem,4vw,2.2rem);margin-bottom:18px}
 h2 span{color:var(--orange)}
 .about{color:var(--muted);max-width:820px;font-size:1.05rem}
+.about-grid{display:grid;grid-template-columns:280px 1fr;gap:32px;align-items:center}
+.about-photo{width:100%;aspect-ratio:1;object-fit:cover;border-radius:24px;border:1px solid var(--line);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+@media(max-width:700px){.about-grid{grid-template-columns:1fr}.about-photo{max-width:320px;margin:0 auto}}
 .skills{display:flex;flex-wrap:wrap;gap:10px}
 .skill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 18px;font-weight:600}
 .skill.hot{border-color:var(--orange);color:var(--orange)}
@@ -66,7 +69,10 @@ footer a{color:var(--orange);text-decoration:none;font-weight:600}
 
 <section><div class="wrap">
 <h2>Sobre <span>mim</span></h2>
+<div class="about-grid">
+<img class="about-photo" src="img/paulo.svg" alt="Foto de Paulo Henrique sentado à mesa de trabalho, de camiseta preta, com notebook e caneca de Engenharia de Software">
 <p class="about">Sou mineiro de Galiléia, moro em Feira de Santana - BA e trabalho com logística e almoxarifado. Estou em transição para análise de dados, cursando Engenharia de Software e Análise e Desenvolvimento de Sistemas. Meu diferencial é conhecer a operação de verdade — estoque, documento, prazo — e transformar isso em número conferido. Cada projeto aqui foi construído com assistência de IA e revisão minha: eu confiro os números em mais de uma ferramenta antes de publicar, e conto os erros que peguei no caminho.</p>
+</div>
 </div></section>
 
 <section><div class="wrap">
