@@ -15,6 +15,14 @@
     <p class="sub"><strong>Demo local honesta:</strong> esta página conversa entre <strong>abas do mesmo navegador</strong> (abra em duas abas, entre na mesma sala com apelidos diferentes). Pessoas em outros aparelhos não se veem aqui — a versão multiusuário real é o servidor WebSocket do <a href="https://github.com/PauloHenriqueSG77/chat-tempo-real">repositório no GitHub</a>, que roda local sem custo. Sem cadastro: apelido não é identidade, não compartilhe dados sensíveis.</p>
   </header>
 
+  <section class="profiles" aria-label="Perfis de teste cadastrados">
+    <div class="profiles-head">
+      <h2>Perfis de teste já cadastrados</h2>
+      <p><strong>Todos fictícios</strong>, criados só para testar a demo: não são pessoas reais, não têm senha e a presença deles é simulada. Clique em um perfil para entrar rápido na sala dele — ou use seu próprio apelido abaixo.</p>
+    </div>
+    <div id="profile-list" class="profile-grid"></div>
+  </section>
+
   <section class="join" aria-label="Entrar na sala">
     <label>Apelido
       <input id="name" type="text" maxlength="30" autocomplete="nickname" placeholder="Ex.: Paulo">
@@ -29,13 +37,17 @@
       </datalist>
     </label>
     <button id="join" type="button">Entrar</button>
-    <p id="status" role="status">Desconectado.</p>
+    <label class="check"><input id="simulated-replies" type="checkbox" checked> Respostas simuladas dos perfis de teste</label>
+    <p id="status" role="status">Desconectado. Escolha um perfil de teste acima ou entre com seu apelido.</p>
   </section>
 
   <section class="chat" aria-label="Conversa">
     <aside>
-      <h2>Online nesta demo <span id="online-count">0</span></h2>
+      <h2>Online de verdade (abas) <span id="online-count">0</span></h2>
       <ul id="online"></ul>
+      <h2 class="aside-spaced">Presença simulada (teste)</h2>
+      <p class="aside-note">Perfis fictícios da sala — não são pessoas conectadas.</p>
+      <ul id="simulated-online"></ul>
     </aside>
     <div class="conversation">
       <div id="messages" aria-live="polite"></div>

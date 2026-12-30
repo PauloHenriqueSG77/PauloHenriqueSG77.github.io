@@ -14,6 +14,54 @@ const onlineCountEl = document.querySelector('#online-count');
 const messagesEl = document.querySelector('#messages');
 const textInput = document.querySelector('#text');
 const sendButton = document.querySelector('#send');
+const profileListEl = document.querySelector('#profile-list');
+const simulatedOnlineEl = document.querySelector('#simulated-online');
+const simulatedRepliesInput = document.querySelector('#simulated-replies');
+
+// Perfis fictícios de teste: não são pessoas reais, não têm senha nem
+// conta. Servem para entrar rápido e ver a demo funcionando sozinho.
+const TEST_PROFILES = [
+  { name: 'Ana (teste)', room: 'dados', role: 'Analista de dados fictícia', bio: 'SQL, Power BI e café — digo, chá.', status: 'online' },
+  { name: 'Elisa (teste)', room: 'dados', role: 'Analista fictícia', bio: 'Excel avançado e planilha organizada.', status: 'online' },
+  { name: 'Bruno (teste)', room: 'java', role: 'Dev backend fictício', bio: 'Java 21 e Spring Boot.', status: 'online' },
+  { name: 'Gabi (teste)', room: 'java', role: 'Dev fictícia', bio: 'API REST e testes automatizados.', status: 'ausente' },
+  { name: 'Carla (teste)', room: 'geral', role: 'Logística fictícia', bio: 'Almoxarifado e operação.', status: 'online' },
+  { name: 'Felipe (teste)', room: 'geral', role: 'Suporte fictício', bio: 'Atendimento e organização.', status: 'online' },
+  { name: 'Diego (teste)', room: 'estudos', role: 'Estudante fictício', bio: 'Inglês 25 minutos por dia.', status: 'online' },
+  { name: 'Heitor (teste)', room: 'estudos', role: 'Estudante fictício', bio: 'Programação um projeto de cada vez.', status: 'ausente' },
+];
+
+// Mensagens de exemplo por sala, sempre marcadas como exemplo na tela.
+const SEED_MESSAGES = {
+  geral: [
+    ['Carla (teste)', 'Bom dia! Esta é uma mensagem de exemplo da sala geral.'],
+    ['Felipe (teste)', 'Oi, Carla (teste). Aqui dá para testar a conversa sem outra pessoa.'],
+    ['Carla (teste)', 'Isso. E abrindo outra aba, a conversa entre abas é de verdade.'],
+  ],
+  dados: [
+    ['Ana (teste)', 'Exemplo: conferi o atraso da Olist em SQL e Pandas, bateu 6,77%.'],
+    ['Elisa (teste)', 'Boa. Número conferido em duas ferramentas é outra conversa com o gestor.'],
+    ['Ana (teste)', 'E o RFM mostrou recompra de só 3%. Reativar vem antes de caçar cliente novo.'],
+  ],
+  java: [
+    ['Bruno (teste)', 'Exemplo: saída simultânea de estoque precisa de UPDATE atômico.'],
+    ['Gabi (teste)', 'E teste de concorrência para provar que o saldo nunca fica negativo.'],
+    ['Bruno (teste)', 'Exato. Sem teste, é só opinião.'],
+  ],
+  estudos: [
+    ['Diego (teste)', 'Exemplo: hoje foram 25 minutos de inglês, sem roubar o foco do portfólio.'],
+    ['Heitor (teste)', 'Constância pequena ganha de maratona rara.'],
+    ['Diego (teste)', 'Um passo pequeno combinado, todo dia.'],
+  ],
+};
+
+// Respostas automáticas dos perfis fictícios (só nesta aba, marcadas teste).
+const SIMULATED_REPLIES = {
+  geral: ['Recebido! (resposta simulada de perfil de teste)', 'Boa, a demo está respondendo. Abra outra aba para conversa real entre abas.'],
+  dados: ['Anotado! (resposta simulada) Conferiu esse número em outra ferramenta?', 'Boa. (resposta simulada) E qual é a recomendação a partir desse dado?'],
+  java: ['Recebido! (resposta simulada) Isso tem teste cobrindo?', 'Boa. (resposta simulada) Estoque nunca negativo, nem com saída simultânea.'],
+  estudos: ['Boa! (resposta simulada) Um passo de cada vez.', 'Anotado. (resposta simulada) Constância vence intensidade.'],
+};
 
 const tabId = Math.random().toString(36).slice(2) + Date.now().toString(36);
 const HISTORY_LIMIT = 100;
@@ -25,6 +73,9 @@ let myRoom = '';
 let heartbeat = null;
 const peers = new Map(); // tabId -> { name, seenAt }
 let recentSends = [];
+let joined = false;
+let replyTimer = null;
+let replyIndex = 0;
 
 function setStatus(text) { statusEl.textContent = text; }
 
@@ -47,15 +98,26 @@ function addSystem(text) {
 function addMessage(message) {
   const article = document.createElement('article');
   article.className = message.from === tabId ? 'message mine' : 'message';
+  if (message.demo) article.classList.add('demo');
   const header = document.createElement('header');
   const author = document.createElement('strong');
   author.textContent = message.name;
   const time = document.createElement('time');
-  time.dateTime = message.at;
-  time.textContent = new Date(message.at).toLocaleTimeString('pt-BR', {
-    hour: '2-digit', minute: '2-digit',
-  });
+  if (message.demo) {
+    time.textContent = 'exemplo';
+  } else {
+    time.dateTime = message.at;
+    time.textContent = new Date(message.at).toLocaleTimeString('pt-BR', {
+      hour: '2-digit', minute: '2-digit',
+    });
+  }
   header.append(author, time);
+  if (message.demo) {
+    const badge = document.createElement('span');
+    badge.className = 'demo-badge';
+    badge.textContent = 'perfil fictício';
+    header.append(badge);
+  }
   const body = document.createElement('p');
   body.textContent = message.text;
   article.append(header, body);
@@ -76,6 +138,109 @@ function renderOnline() {
     item.textContent = name;
     onlineEl.append(item);
   }
+}
+
+function profilesInRoom(room) {
+  return TEST_PROFILES.filter((profile) => profile.room === room);
+}
+
+function renderProfiles() {
+  profileListEl.replaceChildren();
+  for (const profile of TEST_PROFILES) {
+    const card = document.createElement('article');
+    card.className = 'profile-card';
+    if (joined && myName === profile.name && myRoom === profile.room) card.classList.add('selected');
+
+    const top = document.createElement('div');
+    top.className = 'profile-top';
+    const avatar = document.createElement('span');
+    avatar.className = 'avatar';
+    avatar.setAttribute('aria-hidden', 'true');
+    avatar.textContent = profile.name.charAt(0);
+    const heading = document.createElement('div');
+    const name = document.createElement('strong');
+    name.textContent = profile.name;
+    const role = document.createElement('span');
+    role.className = 'profile-role';
+    role.textContent = profile.role;
+    heading.append(name, role);
+    top.append(avatar, heading);
+
+    const meta = document.createElement('p');
+    meta.className = 'profile-meta';
+    const dot = document.createElement('span');
+    dot.className = profile.status === 'online' ? 'dot online' : 'dot away';
+    dot.setAttribute('aria-hidden', 'true');
+    meta.append(dot, document.createTextNode(
+      `${profile.status === 'online' ? 'Online' : 'Ausente'} (simulado) · sala ${profile.room}`,
+    ));
+
+    const bio = document.createElement('p');
+    bio.className = 'profile-bio';
+    bio.textContent = profile.bio;
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'profile-join';
+    button.textContent = `Entrar como ${profile.name.split(' ')[0]}`;
+    button.setAttribute('aria-label', `Entrar rápido como ${profile.name}, perfil fictício de teste, na sala ${profile.room}`);
+    button.addEventListener('click', () => {
+      nameInput.value = profile.name;
+      roomInput.value = profile.room;
+      join();
+    });
+
+    card.append(top, meta, bio, button);
+    profileListEl.append(card);
+  }
+}
+
+function renderSimulatedPresence(room) {
+  simulatedOnlineEl.replaceChildren();
+  const profiles = profilesInRoom(room);
+  if (!profiles.length) {
+    const item = document.createElement('li');
+    item.className = 'simulated';
+    item.textContent = 'Nenhum perfil de teste nesta sala.';
+    simulatedOnlineEl.append(item);
+    return;
+  }
+  for (const profile of profiles) {
+    const item = document.createElement('li');
+    item.className = profile.status === 'online' ? 'simulated is-online' : 'simulated is-away';
+    item.textContent = `${profile.name} — ${profile.status} (fictício)`;
+    simulatedOnlineEl.append(item);
+  }
+}
+
+function renderSeedMessages(room) {
+  for (const [name, text] of SEED_MESSAGES[room] || []) {
+    addMessage({ name, text, demo: true, from: 'perfil-teste' });
+  }
+}
+
+function previewRoom(room) {
+  renderSimulatedPresence(room);
+  if (joined) return;
+  messagesEl.replaceChildren();
+  addSystem(`Prévia da sala ${room}: mensagens de exemplo dos perfis fictícios de teste.`);
+  renderSeedMessages(room);
+}
+
+function scheduleSimulatedReply() {
+  if (!simulatedRepliesInput.checked) return;
+  const candidates = profilesInRoom(myRoom).filter((profile) => profile.name !== myName);
+  const replies = SIMULATED_REPLIES[myRoom] || [];
+  if (!candidates.length || !replies.length) return;
+  const profile = candidates[replyIndex % candidates.length];
+  const text = replies[replyIndex % replies.length];
+  replyIndex += 1;
+  const roomAtSend = myRoom;
+  clearTimeout(replyTimer);
+  replyTimer = setTimeout(() => {
+    if (!joined || myRoom !== roomAtSend) return;
+    addMessage({ name: profile.name, text, demo: true, from: 'perfil-teste' });
+  }, 900);
 }
 
 function historyKey(room) { return `chat-demo-historico:${room}`; }
@@ -133,21 +298,26 @@ function join() {
   if (channel && myRoom) announce('leave');
   if (channel) channel.close();
   clearInterval(heartbeat);
+  clearTimeout(replyTimer);
   peers.clear();
 
   myName = name;
   myRoom = room;
+  joined = true;
   channel = new BroadcastChannel(`chat-demo:${room}`);
   channel.addEventListener('message', (event) => handleEvent(event.data));
 
   messagesEl.replaceChildren();
+  addSystem(`Você entrou na sala ${room} como ${name}. Mensagens marcadas “exemplo” são dos perfis fictícios de teste; abra outra aba para conversa real entre abas.`);
+  renderSeedMessages(room);
   for (const message of loadHistory(room)) {
     if (validText(message.name, 30) && validText(message.text, 500)) addMessage(message);
   }
   renderOnline();
-  setStatus(`Na sala “${room}” como ${name} (demo entre abas deste navegador).`);
+  renderSimulatedPresence(room);
+  renderProfiles();
+  setStatus(`Na sala “${room}” como ${name} (demo entre abas deste navegador; perfis de teste são fictícios).`);
   setComposerEnabled(true);
-  addSystem(`Você entrou na sala ${room}. Abra outra aba nesta página para conversar.`);
   announce('presence');
   heartbeat = setInterval(() => { announce('presence'); renderOnline(); }, 2000);
 }
@@ -168,6 +338,7 @@ function sendMessage() {
   channel.postMessage(message);
   textInput.value = '';
   textInput.focus();
+  scheduleSimulatedReply();
 }
 
 joinButton.addEventListener('click', join);
@@ -175,4 +346,11 @@ sendButton.addEventListener('click', sendMessage);
 textInput.addEventListener('keydown', (event) => { if (event.key === 'Enter') sendMessage(); });
 nameInput.addEventListener('keydown', (event) => { if (event.key === 'Enter') join(); });
 roomInput.addEventListener('keydown', (event) => { if (event.key === 'Enter') join(); });
+roomInput.addEventListener('input', () => {
+  const room = roomInput.value.trim().toLowerCase();
+  if (/^[a-z0-9-]{2,30}$/.test(room)) previewRoom(room);
+});
 window.addEventListener('beforeunload', () => announce('leave'));
+
+renderProfiles();
+previewRoom(roomInput.value.trim().toLowerCase() || 'geral');

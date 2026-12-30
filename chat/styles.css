@@ -33,3 +33,28 @@ footer{display:flex;justify-content:space-between;gap:16px;color:var(--muted);fo
 @media(max-width:700px){.chat{grid-template-columns:1fr}aside{order:2}#messages{height:360px}.join label{flex:1}input{width:100%}}
 
 .sub a,footer a{color:var(--orange)}
+.profiles{margin:24px 0 0}
+.profiles-head h2{margin:0 0 6px;font-size:1.35rem}
+.profiles-head p{color:var(--muted);max-width:760px;margin:0 0 14px}
+.profile-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px}
+.profile-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.profile-card.selected{border-color:var(--orange);box-shadow:0 0 0 1px var(--orange) inset}
+.profile-top{display:flex;gap:10px;align-items:center}
+.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--orange),var(--red));flex:none}
+.profile-top strong{display:block;line-height:1.2}
+.profile-role{color:var(--muted);font-size:.85rem}
+.profile-meta{margin:0;color:var(--muted);font-size:.88rem;display:flex;align-items:center;gap:7px}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.dot.online{background:#22c55e}
+.dot.away{background:#eab308}
+.profile-bio{margin:0;color:var(--muted);font-size:.92rem;flex:1}
+.profile-join{padding:10px 14px;width:100%}
+.join .check{flex-direction:row;align-items:center;gap:8px;font-weight:600;color:var(--muted)}
+.join .check input{min-width:0;width:auto;accent-color:var(--orange)}
+.aside-spaced{margin-top:20px}
+.aside-note{color:var(--muted);font-size:.85rem;margin:-6px 0 10px}
+#simulated-online{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;color:var(--muted);font-size:.92rem}
+#simulated-online li::before{content:"●";margin-right:8px;font-size:.72rem;color:#eab308}
+#simulated-online li.is-online::before{color:#22c55e}
+.message.demo{border-style:dashed}
+.demo-badge{color:var(--orange);border:1px solid rgba(249,115,22,.55);border-radius:999px;padding:1px 8px;font-size:.72rem;font-weight:800}
