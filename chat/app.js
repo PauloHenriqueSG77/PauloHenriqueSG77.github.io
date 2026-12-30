@@ -36,6 +36,8 @@ const PEOPLE = {
 };
 
 const CONVERSATIONS = [
+  { id: 'tempo-real', type: 'real', name: 'Sala geral · tempo real', members: [], unread: 0, color: '#237b4b',
+    seed: [['sistema', 'Sala de pessoas de verdade quando o servidor WebSocket estiver hospedado. Sem servidor, esta conversa avisa e as outras seguem com chatbots.']] },
   { id: 'carla', type: 'direct', members: ['carla'], unread: 0,
     seed: [['carla', 'Oi, Paulo! Sou a Carla, perfil fictício de logística. Manda uma mensagem que eu respondo.']] },
   { id: 'felipe', type: 'direct', members: ['felipe'], unread: 1,
@@ -93,8 +95,8 @@ let replyCount = 0;
 let recentSends = [];
 
 function convById(id) { return CONVERSATIONS.find((c) => c.id === id); }
-function convName(conv) { return conv.type === 'group' ? conv.name : PEOPLE[conv.members[0]].name; }
-function convColor(conv) { return conv.type === 'group' ? conv.color : PEOPLE[conv.members[0]].color; }
+function convName(conv) { return conv.type === 'direct' ? PEOPLE[conv.members[0]].name : conv.name; }
+function convColor(conv) { return conv.type === 'direct' ? PEOPLE[conv.members[0]].color : conv.color; }
 function initials(name) {
   return name.replace(/\(teste\)/g, '').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 }
@@ -137,6 +139,7 @@ function renderList() {
   const query = searchEl.value.trim().toLowerCase();
   listEl.replaceChildren();
   const groups = [
+    ['Tempo real', CONVERSATIONS.filter((c) => c.type === 'real')],
     ['Conversas', CONVERSATIONS.filter((c) => c.type === 'direct')],
     ['Grupos', CONVERSATIONS.filter((c) => c.type === 'group')],
   ];
@@ -174,7 +177,7 @@ function renderList() {
       const preview = document.createElement('div');
       preview.className = 'conv-preview';
       preview.textContent = last
-        ? `${last.who === 'me' ? 'Você: ' : conv.type === 'group' ? `${PEOPLE[last.who].name.split(' ')[0]}: ` : ''}${last.text}`
+        ? `${last.who === 'me' ? 'Você: ' : conv.type === 'group' && PEOPLE[last.who] ? `${PEOPLE[last.who].name.split(' ')[0]}: ` : last.author ? `${last.author.split(' ')[0]}: ` : ''}${last.text}`
         : '';
       body.append(top, preview);
       button.append(body);
@@ -203,15 +206,16 @@ function renderMessages() {
   for (const msg of messagesOf(conv)) {
     const mine = msg.who === 'me';
     const person = mine ? null : PEOPLE[msg.who];
+    const authorName = mine ? myName : (msg.author || (person ? person.name : 'Sistema'));
     const row = document.createElement('article');
     row.className = `msg${mine ? ' mine' : ''}`;
-    row.append(makeAvatar(mine ? myName : person.name, mine ? '#5b5fc7' : person.color));
+    row.append(makeAvatar(authorName, mine ? '#5b5fc7' : (person ? person.color : '#237b4b')));
     const wrap = document.createElement('div');
     const meta = document.createElement('div');
     meta.className = 'msg-meta';
     const author = document.createElement('strong');
-    author.textContent = mine ? myName : person.name;
-    meta.append(author, document.createTextNode(` · ${msg.time}${mine ? '' : ' · chatbot fictício'}`));
+    author.textContent = authorName;
+    meta.append(author, document.createTextNode(` · ${msg.time}${mine || msg.author ? '' : ' · chatbot fictício'}`));
     const bubble = document.createElement('div');
     bubble.className = 'bubble';
     bubble.textContent = msg.text;
@@ -228,7 +232,11 @@ function renderPanelHead() {
   panelAvatarEl.replaceChildren();
   panelAvatarEl.style.background = convColor(conv);
   panelAvatarEl.textContent = initials(convName(conv));
-  if (conv.type === 'group') {
+  if (conv.type === 'real') {
+    panelMetaEl.textContent = wsState === 'on'
+      ? `conectado · online: ${wsOnline.join(', ') || myName}`
+      : 'sem servidor no momento · fallback chatbots nas outras conversas';
+  } else if (conv.type === 'group') {
     panelMetaEl.textContent = `${conv.members.length + 1} participantes · grupo com chatbots fictícios`;
   } else {
     const person = PEOPLE[conv.members[0]];
@@ -294,6 +302,17 @@ composerEl.addEventListener('submit', (event) => {
   if (recentSends.length >= 20) return;
   recentSends.push(now);
   const conv = convById(activeId);
+  if (conv.type === 'real') {
+    textEl.value = '';
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify({ type: 'message', text }));
+    } else {
+      messagesOf(conv).push({ who: 'me', text, time: nowTime() });
+      messagesOf(conv).push({ who: 'sistema', author: 'Sistema', text: 'Servidor tempo real ainda não conectado — mensagem ficou só aqui. As conversas com chatbots seguem funcionando.', time: nowTime() });
+      saveStore(); renderMessages(); renderList();
+    }
+    return;
+  }
   messagesOf(conv).push({ who: 'me', text, time: nowTime() });
   saveStore();
   textEl.value = '';
@@ -330,6 +349,78 @@ for (const [buttonId, dialogId] of [['open-register', 'register-dialog'], ['open
   dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
 }
 
+// --- WebSocket real (opcional, configurável) ---
+// Depois de hospedar no Render/Railway, preencha DEFAULT_WS_URL com
+// wss://SEU-SERVICO.onrender.com/ws — ou teste com ?ws=wss://... na URL.
+const DEFAULT_WS_URL = '';
+const wsStatusEl = document.querySelector('#ws-status');
+let ws = null;
+let wsState = 'demo';
+let wsOnline = [];
+
+function configuredWsUrl() {
+  const fromQuery = new URLSearchParams(location.search).get('ws');
+  const raw = fromQuery || localStorage.getItem('chat-ws-url') || DEFAULT_WS_URL;
+  if (!raw) return '';
+  try {
+    const url = new URL(raw);
+    return (url.protocol === 'wss:' || url.protocol === 'ws:') ? url.href : '';
+  } catch { return ''; }
+}
+
+function setWsStatus(state, label) {
+  wsState = state;
+  wsStatusEl.textContent = label;
+  wsStatusEl.className = `ws-status${state === 'on' ? ' on' : state === 'wait' ? ' wait' : ''}`;
+  if (activeId === 'tempo-real') renderPanelHead();
+}
+
+function pushRealMessage(author, text, time) {
+  const conv = convById('tempo-real');
+  messagesOf(conv).push({ who: author === myName ? 'me' : 'real', author, text, time: time || nowTime() });
+  saveStore();
+  if (activeId === 'tempo-real') renderMessages(); else conv.unread += 1;
+  renderList();
+}
+
+function connectWebSocket() {
+  const url = configuredWsUrl();
+  if (!url) { setWsStatus('demo', 'Demo local · chatbots'); return; }
+  setWsStatus('wait', 'Conectando ao tempo real…');
+  try { ws = new WebSocket(url); } catch { setWsStatus('demo', 'Demo local · chatbots'); return; }
+  ws.addEventListener('open', () => {
+    ws.send(JSON.stringify({ type: 'join', name: myName, room: 'geral' }));
+  });
+  ws.addEventListener('message', (event) => {
+    let data;
+    try { data = JSON.parse(event.data); } catch { return; }
+    if (data.type === 'joined') {
+      wsOnline = Array.isArray(data.online) ? data.online : [];
+      setWsStatus('on', 'Tempo real conectado');
+      for (const item of data.history || []) {
+        pushRealMessage(item.name, item.text,
+          new Date(item.at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }));
+      }
+    } else if (data.type === 'message' && data.message) {
+      pushRealMessage(data.message.name, data.message.text);
+    } else if (data.type === 'presence') {
+      wsOnline = Array.isArray(data.online) ? data.online : wsOnline;
+      if (activeId === 'tempo-real') renderPanelHead();
+    } else if (data.type === 'system') {
+      pushRealMessage('Sistema', data.text);
+    }
+  });
+  const fallback = () => {
+    if (wsState !== 'on') setWsStatus('demo', 'Sem servidor · demo chatbots');
+    else setWsStatus('demo', 'Conexão caiu · demo chatbots');
+    ws = null;
+    setTimeout(connectWebSocket, 30000);
+  };
+  ws.addEventListener('close', fallback);
+  ws.addEventListener('error', () => { try { ws.close(); } catch { /* fallback no close */ } });
+}
+
 renderList();
 renderPanelHead();
 renderMessages();
+connectWebSocket();

@@ -27,6 +27,7 @@ footer{padding:32px 0 48px;text-align:center;color:var(--muted);position:relativ
 </div></header>
 <main><div class="wrap">
 <nav><strong>Posts</strong><ul>
+<li><a href="#chat-websocket-real-preparado-falta-so-a-conta-gratuita">Chat: WebSocket real preparado, falta só a conta gratuita</a></li>
 <li><a href="#chat-refeito-conversas-grupos-e-chatbots-que-respondem">Chat refeito: conversas, grupos e chatbots que respondem</a></li>
 <li><a href="#chat-simplificado-menos-texto-direto-para-a-conversa">Chat simplificado: menos texto, direto para a conversa</a></li>
 <li><a href="#chat-cadastro-local-e-alerta-de-uso-sem-fingir-servidor">Chat: cadastro local e alerta de uso, sem fingir servidor</a></li>
@@ -47,6 +48,12 @@ footer{padding:32px 0 48px;text-align:center;color:var(--muted);position:relativ
 <li><a href="#operacao-olist-atrasos-receita-e-avaliacoes">Operação Olist: atrasos, receita e avaliações</a></li>
 <li><a href="#bem-vindo-ao-meu-blog">Bem-vindo ao meu blog</a></li>
 </ul></nav>
+<article class="card" id="chat-websocket-real-preparado-falta-so-a-conta-gratuita">
+<h2>Chat: WebSocket real preparado, falta só a conta gratuita</h2>
+<p>O chat ganhou o caminho para sair da demo: o servidor WebSocket está pronto para hospedagem gratuita no Render ou no Railway, e a página do chat já tenta conectar nele de verdade.</p>
+<p>O que foi preparado: servidor ouvindo na PORT que a plataforma injeta, CORS e origem do WebSocket liberados só para o meu portfólio (sem curinga), rota /health para a plataforma conferir se está vivo, render.yaml e Dockerfile no repositório, e na página um selo de status — “Tempo real conectado” quando conecta, “Demo local · chatbots” quando não há servidor. A conversa “Sala geral · tempo real” é a das pessoas de verdade; se o servidor não responder, os chatbots continuam funcionando como fallback, sem fingir conexão. Testes 9/9, incluindo origem estranha recusada com 403.</p>
+<p>O que falta, honestamente: criar a conta gratuita no Render (sem cartão no plano free), conectar o repositório pelo Blueprint e colar a URL wss no chat. Não criei conta em meu nome nem no de ninguém — conta é decisão do dono. E o limite do grátis fica declarado: o serviço dorme sem uso e a primeira conexão pode demorar cerca de um minuto para acordar.</p>
+</article>
 <article class="card" id="chat-refeito-conversas-grupos-e-chatbots-que-respondem">
 <h2>Chat refeito: conversas, grupos e chatbots que respondem</h2>
 <p>Refiz a demo do chat inspirado nos mensageiros corporativos: barra lateral com a lista de conversas, busca, avatares com iniciais, presença e a conversa aberta ao lado. No celular, a lista ocupa a tela e tocar numa conversa abre o bate-papo, com botão de voltar.</p>

@@ -10,6 +10,7 @@
 <body>
 <nav class="navbar" aria-label="Navegação do chat">
   <a class="brand" href="../">Paulo H ツ <span>Chat</span></a>
+  <span id="ws-status" class="ws-status" role="status">Demo local · chatbots</span>
   <div class="nav-actions">
     <button id="open-register" type="button">Cadastro</button>
     <button id="open-info" type="button" class="nav-secondary">Informações importantes</button>
@@ -74,7 +75,8 @@
   </div>
   <ul class="info-list">
     <li>Todos os perfis são <strong>chatbots fictícios</strong> que respondem nesta página — não são pessoas reais.</li>
-    <li>Demo <strong>local</strong>: conversas e cadastro ficam só neste navegador. Pessoas em outros aparelhos não participam.</li>
+    <li>Sem servidor configurado, é demo <strong>local</strong>: conversas e cadastro ficam só neste navegador.</li>
+    <li>Com o servidor WebSocket hospedado, a <strong>Sala geral · tempo real</strong> conecta pessoas de verdade e o selo no topo mostra “Tempo real conectado”. Se o servidor não responder, volta para os chatbots automaticamente.</li>
     <li>Carla e Felipe ficam <strong>online em destaque</strong>; os outros perfis também respondem quando você manda mensagem.</li>
     <li>Não compartilhe dados sensíveis. Apelido não é identidade.</li>
     <li>A versão multiusuário real é o servidor WebSocket do <a href="https://github.com/PauloHenriqueSG77/chat-tempo-real">repositório no GitHub</a>.</li>
