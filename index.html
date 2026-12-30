@@ -72,12 +72,14 @@ h2 span{color:var(--orange)}
 .project-skills{display:flex;flex-wrap:wrap;gap:7px;list-style:none}
 .project-skill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:5px 10px;color:var(--text);font-size:.8rem;font-weight:650}
 .project-skill i{color:var(--orange);font-style:normal;font-size:.72rem}
-.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.nums{margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
 .nums div{background:var(--card2);border-radius:12px;padding:12px 4px}
 .nums b{display:block;font-size:1.15rem;color:var(--orange)}
 .nums small{color:var(--muted);font-size:.75rem}
-.card a{margin-top:auto;color:#fff;font-weight:700;text-decoration:none;background:linear-gradient(90deg,var(--orange),var(--red));text-align:center;padding:12px;border-radius:12px}
-.card .links{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.card a{color:#fff;font-weight:700;text-decoration:none;background:linear-gradient(90deg,var(--orange),var(--red));text-align:center;padding:12px;border:1px solid transparent;border-radius:12px;display:flex;align-items:center;justify-content:center;min-height:50px}
+.card .links a:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.card .links{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card .links a:only-child{grid-column:1/-1}
 .card .links a{margin-top:0}
 .card .links a.alt{background:var(--card2);border:1px solid var(--line);color:var(--text)}
 .soon{border-style:dashed;align-items:center;justify-content:flex-start;text-align:center;color:var(--muted);min-height:220px}
@@ -159,7 +161,7 @@ footer a{color:var(--orange);text-decoration:none;font-weight:600}
 <div><b>6,77%</b><small>taxa de atraso</small></div>
 <div><b>4,29 × 2,27</b><small>nota no prazo × atrasado</small></div>
 </div>
-<a href="https://paulohenriquesg77.github.io/analise-ecommerce-olist/">Ver apresentação</a>
+<div class="links"><a href="https://paulohenriquesg77.github.io/analise-ecommerce-olist/">Ver apresentação</a></div>
 </article>
 
 <article class="card">
@@ -173,7 +175,7 @@ footer a{color:var(--orange);text-decoration:none;font-weight:600}
 <div><b>3,00%</b><small>de recompra</small></div>
 <div><b>29,24%</b><small>receita em risco</small></div>
 </div>
-<a href="https://github.com/PauloHenriqueSG77/analise-rfm-clientes">Ver no GitHub</a>
+<div class="links"><a class="alt" href="https://github.com/PauloHenriqueSG77/analise-rfm-clientes">Ver no GitHub</a></div>
 </article>
 
 <article class="card">
@@ -187,7 +189,7 @@ footer a{color:var(--orange);text-decoration:none;font-weight:600}
 <div><b>0,48%</b><small>retenção mês 1</small></div>
 <div><b>1,75%</b><small>volta em até 6 meses</small></div>
 </div>
-<a href="https://github.com/PauloHenriqueSG77/analise-cohort-retencao">Ver no GitHub</a>
+<div class="links"><a class="alt" href="https://github.com/PauloHenriqueSG77/analise-cohort-retencao">Ver no GitHub</a></div>
 </article>
 
 <article class="card">
@@ -201,7 +203,7 @@ footer a{color:var(--orange);text-decoration:none;font-weight:600}
 <div><b>+10,8%</b><small>lift de conversão</small></div>
 <div><b>p = 0,0022</b><small>significância</small></div>
 </div>
-<a href="https://github.com/PauloHenriqueSG77/analise-teste-ab">Ver no GitHub</a>
+<div class="links"><a class="alt" href="https://github.com/PauloHenriqueSG77/analise-teste-ab">Ver no GitHub</a></div>
 </article>
 
 <article class="card">
@@ -215,7 +217,7 @@ footer a{color:var(--orange);text-decoration:none;font-weight:600}
 <div><b>6,77%</b><small>de atraso</small></div>
 <div><b>14,13%</b><small>atraso SP→RJ</small></div>
 </div>
-<a href="https://github.com/PauloHenriqueSG77/analise-logistica-entregas">Ver no GitHub</a>
+<div class="links"><a class="alt" href="https://github.com/PauloHenriqueSG77/analise-logistica-entregas">Ver no GitHub</a></div>
 </article>
 </div>
 </div>
@@ -234,7 +236,7 @@ footer a{color:var(--orange);text-decoration:none;font-weight:600}
 <div><b>SQLite</b><small>banco de dados</small></div>
 <div><b>23/23</b><small>testes passando</small></div>
 </div>
-<a href="https://github.com/PauloHenriqueSG77/controle-estoque-java">Ver no GitHub</a>
+<div class="links"><a class="alt" href="https://github.com/PauloHenriqueSG77/controle-estoque-java">Ver no GitHub</a></div>
 </article>
 
 <article class="card">
@@ -248,7 +250,7 @@ footer a{color:var(--orange);text-decoration:none;font-weight:600}
 <div><b>7/7</b><small>testes passando</small></div>
 <div><b>AWS</b><small>preparado, sem deploy</small></div>
 </div>
-<a href="https://github.com/PauloHenriqueSG77/estoque-spring-boot-aws">Ver no GitHub</a>
+<div class="links"><a class="alt" href="https://github.com/PauloHenriqueSG77/estoque-spring-boot-aws">Ver no GitHub</a></div>
 </article>
 
 <article class="card">
@@ -262,7 +264,7 @@ footer a{color:var(--orange);text-decoration:none;font-weight:600}
 <div><b>1 vez</b><small>por event id</small></div>
 <div><b>10/10</b><small>testes passando</small></div>
 </div>
-<a href="https://github.com/PauloHenriqueSG77/webhook-idempotente">Ver no GitHub</a>
+<div class="links"><a class="alt" href="https://github.com/PauloHenriqueSG77/webhook-idempotente">Ver no GitHub</a></div>
 </article>
 </div>
 </div>
@@ -281,7 +283,7 @@ footer a{color:var(--orange);text-decoration:none;font-weight:600}
 <div><b>Online</b><small>em tempo real</small></div>
 <div><b>8/8</b><small>testes passando</small></div>
 </div>
-<a href="chat/">Abrir demo do chat</a> · <a href="https://github.com/PauloHenriqueSG77/chat-tempo-real">Ver no GitHub</a>
+<div class="links"><a href="chat/">Abrir demo do chat</a><a class="alt" href="https://github.com/PauloHenriqueSG77/chat-tempo-real">Ver no GitHub</a></div>
 </article>
 
 <article class="card">
@@ -328,7 +330,7 @@ footer a{color:var(--orange);text-decoration:none;font-weight:600}
 <div><b>SQLite</b><small>retrato da rede</small></div>
 <div><b>11/11</b><small>testes passando</small></div>
 </div>
-<a href="https://github.com/PauloHenriqueSG77/oguro-netwatch">Ver no GitHub</a>
+<div class="links"><a class="alt" href="https://github.com/PauloHenriqueSG77/oguro-netwatch">Ver no GitHub</a></div>
 </article>
 <article class="card">
 <img class="thumb" src="img/mini-soc.svg" alt="Dashboard do mini SOC com alertas por severidade a partir de logs sintéticos" loading="lazy">
@@ -341,7 +343,7 @@ footer a{color:var(--orange);text-decoration:none;font-weight:600}
 <div><b>3</b><small>alertas, sem falso positivo</small></div>
 <div><b>8/8</b><small>testes passando</small></div>
 </div>
-<a href="https://github.com/PauloHenriqueSG77/mini-soc">Ver no GitHub</a>
+<div class="links"><a class="alt" href="https://github.com/PauloHenriqueSG77/mini-soc">Ver no GitHub</a></div>
 </article>
 </div>
 </div>
