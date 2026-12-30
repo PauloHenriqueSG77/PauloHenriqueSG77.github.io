@@ -17,6 +17,18 @@ const sendButton = document.querySelector('#send');
 const profileListEl = document.querySelector('#profile-list');
 const simulatedOnlineEl = document.querySelector('#simulated-online');
 const simulatedRepliesInput = document.querySelector('#simulated-replies');
+const regNameInput = document.querySelector('#reg-name');
+const regRoomInput = document.querySelector('#reg-room');
+const regBioInput = document.querySelector('#reg-bio');
+const regPasswordInput = document.querySelector('#reg-password');
+const registerButton = document.querySelector('#register');
+const registerStatusEl = document.querySelector('#register-status');
+const localProfileListEl = document.querySelector('#local-profile-list');
+const alertVisualInput = document.querySelector('#alert-visual');
+const alertSoundInput = document.querySelector('#alert-sound');
+const alertNotifyButton = document.querySelector('#alert-notify');
+const alertStatusEl = document.querySelector('#alert-status');
+const toastsEl = document.querySelector('#toasts');
 
 // Perfis fictícios de teste: não são pessoas reais, não têm senha nem
 // conta. Servem para entrar rápido e ver a demo funcionando sozinho.
@@ -240,7 +252,258 @@ function scheduleSimulatedReply() {
   replyTimer = setTimeout(() => {
     if (!joined || myRoom !== roomAtSend) return;
     addMessage({ name: profile.name, text, demo: true, from: 'perfil-teste' });
+    alertUser(`Perfil de teste respondeu (${roomAtSend})`, `${profile.name}: ${text.slice(0, 120)}`);
   }, 900);
+}
+
+// ---- Alertas de uso (só neste navegador, página aberta) ----
+// Sem servidor não há push: uso em outro aparelho ou com a página
+// fechada não alerta. Aqui alertamos outra aba e perfil de teste.
+const ALERT_SETTINGS_KEY = 'chat-demo-alertas';
+const baseTitle = document.title;
+let unreadAlerts = 0;
+let audioContext = null;
+
+function loadAlertSettings() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(ALERT_SETTINGS_KEY) || '{}');
+    if (typeof saved.visual === 'boolean') alertVisualInput.checked = saved.visual;
+    if (typeof saved.sound === 'boolean') alertSoundInput.checked = saved.sound;
+  } catch { /* sem armazenamento: usa o padrão da página */ }
+}
+
+function saveAlertSettings() {
+  try {
+    localStorage.setItem(ALERT_SETTINGS_KEY, JSON.stringify({
+      visual: alertVisualInput.checked, sound: alertSoundInput.checked,
+    }));
+  } catch { /* idem */ }
+}
+
+function updateAlertStatus() {
+  if (typeof Notification === 'undefined') {
+    alertStatusEl.textContent = 'Este navegador não suporta notificações; ficam o alerta visual e o som opcional.';
+  } else if (Notification.permission === 'granted') {
+    alertStatusEl.textContent = 'Notificações do navegador ativadas (só com esta página aberta, neste aparelho).';
+  } else if (Notification.permission === 'denied') {
+    alertStatusEl.textContent = 'Notificações bloqueadas no navegador; ficam o alerta visual e o som opcional.';
+  } else {
+    alertStatusEl.textContent = 'Notificações do navegador ainda não ativadas.';
+  }
+}
+
+function playAlertSound() {
+  try {
+    audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    oscillator.frequency.value = 880;
+    gain.gain.setValueAtTime(0.08, audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.25);
+    oscillator.connect(gain).connect(audioContext.destination);
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + 0.25);
+  } catch { /* som é opcional: falhar em silêncio */ }
+}
+
+function showToast(title, body) {
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  const strong = document.createElement('strong');
+  strong.textContent = title;
+  const text = document.createElement('span');
+  text.textContent = body;
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'toast-close';
+  close.textContent = '×';
+  close.setAttribute('aria-label', 'Fechar alerta');
+  close.addEventListener('click', () => toast.remove());
+  toast.append(strong, text, close);
+  toastsEl.append(toast);
+  setTimeout(() => toast.remove(), 8000);
+}
+
+function alertUser(title, body) {
+  if (alertVisualInput.checked) showToast(title, body);
+  if (alertSoundInput.checked) playAlertSound();
+  if (document.hidden) {
+    unreadAlerts += 1;
+    document.title = `(${unreadAlerts}) ${baseTitle}`;
+    if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+      try { new Notification(title, { body }); } catch { /* notificação é bônus */ }
+    }
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) { unreadAlerts = 0; document.title = baseTitle; }
+});
+window.addEventListener('focus', () => { unreadAlerts = 0; document.title = baseTitle; });
+
+// Monitora as salas conhecidas para alertar uso em outra aba mesmo
+// antes de entrar em uma sala. Sala já aberta é tratada pelo canal
+// principal, então o monitor ignora a sala atual para não duplicar.
+const MONITORED_ROOMS = ['geral', 'dados', 'java', 'estudos'];
+const monitorSeen = new Map(); // tabId -> seenAt
+function startRoomMonitors() {
+  if (typeof BroadcastChannel === 'undefined') return;
+  for (const room of MONITORED_ROOMS) {
+    const monitor = new BroadcastChannel(`chat-demo:${room}`);
+    monitor.addEventListener('message', (event) => {
+      const data = event.data;
+      if (!data || data.from === tabId || data.room !== room) return;
+      if (joined && myRoom === room) return;
+      if (data.type === 'presence' && validText(data.name, 30)) {
+        const seenAt = monitorSeen.get(data.from) || 0;
+        monitorSeen.set(data.from, Date.now());
+        if (Date.now() - seenAt > PRESENCE_TTL_MS) {
+          alertUser('Alguém entrou no chat', `${data.name} entrou na sala ${room} (outra aba deste navegador).`);
+        }
+      } else if (data.type === 'message' && validText(data.name, 30) && validText(data.text, 500)) {
+        alertUser(`Mensagem na sala ${room}`, `${data.name}: ${data.text.slice(0, 120)}`);
+      }
+    });
+  }
+}
+
+// ---- Cadastro local (só neste navegador) ----
+// Senha opcional de demonstração: guardamos só hash SHA-256 com salt,
+// nunca o texto. Isto não é conta real nem protege contra quem tem
+// acesso a este navegador — por isso nada de senha de verdade.
+const LOCAL_PROFILES_KEY = 'chat-demo-cadastros-v1';
+
+function loadLocalProfiles() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(LOCAL_PROFILES_KEY) || '[]');
+    return Array.isArray(parsed) ? parsed.filter((p) => p && validText(p.name, 30)) : [];
+  } catch { return []; }
+}
+
+function saveLocalProfiles(profiles) {
+  localStorage.setItem(LOCAL_PROFILES_KEY, JSON.stringify(profiles));
+}
+
+async function hashPassword(password, salt) {
+  const bytes = new TextEncoder().encode(`${salt}:${password}`);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function randomSalt() {
+  return [...crypto.getRandomValues(new Uint8Array(16))]
+    .map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function renderLocalProfiles() {
+  const profiles = loadLocalProfiles();
+  localProfileListEl.replaceChildren();
+  if (!profiles.length) {
+    const empty = document.createElement('p');
+    empty.className = 'profile-bio';
+    empty.textContent = 'Nenhum cadastro local ainda. Crie o primeiro acima — fica só neste navegador.';
+    localProfileListEl.append(empty);
+    return;
+  }
+  for (const profile of profiles) {
+    const card = document.createElement('article');
+    card.className = 'profile-card';
+    if (joined && myName === profile.name && myRoom === profile.room) card.classList.add('selected');
+    const top = document.createElement('div');
+    top.className = 'profile-top';
+    const avatar = document.createElement('span');
+    avatar.className = 'avatar';
+    avatar.setAttribute('aria-hidden', 'true');
+    avatar.textContent = profile.name.charAt(0).toUpperCase();
+    const heading = document.createElement('div');
+    const name = document.createElement('strong');
+    name.textContent = profile.name;
+    const role = document.createElement('span');
+    role.className = 'profile-role';
+    role.textContent = profile.hash ? 'Cadastro local com senha da demo' : 'Cadastro local sem senha';
+    heading.append(name, role);
+    top.append(avatar, heading);
+    const meta = document.createElement('p');
+    meta.className = 'profile-meta';
+    meta.textContent = `Sala favorita: ${profile.room} · só neste navegador`;
+    const bio = document.createElement('p');
+    bio.className = 'profile-bio';
+    bio.textContent = profile.bio || 'Sem bio.';
+    const enter = document.createElement('button');
+    enter.type = 'button';
+    enter.className = 'profile-join';
+    enter.textContent = `Entrar como ${profile.name.split(' ')[0]}`;
+    enter.addEventListener('click', () => enterAsLocalProfile(profile));
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'profile-remove';
+    remove.textContent = 'Excluir cadastro local';
+    remove.addEventListener('click', () => {
+      saveLocalProfiles(loadLocalProfiles().filter((p) => p.name !== profile.name));
+      registerStatusEl.textContent = `Cadastro local “${profile.name}” excluído deste navegador.`;
+      renderLocalProfiles();
+    });
+    card.append(top, meta, bio, enter, remove);
+    localProfileListEl.append(card);
+  }
+}
+
+async function enterAsLocalProfile(profile) {
+  if (profile.hash) {
+    const typed = regPasswordInput.value;
+    if (!typed) {
+      registerStatusEl.textContent = `“${profile.name}” tem senha da demo: digite no campo de senha acima e clique de novo.`;
+      regPasswordInput.focus();
+      return;
+    }
+    if (await hashPassword(typed, profile.salt) !== profile.hash) {
+      registerStatusEl.textContent = 'Senha da demo não confere para esse cadastro local.';
+      return;
+    }
+  }
+  nameInput.value = profile.name;
+  roomInput.value = profile.room;
+  join();
+  renderLocalProfiles();
+}
+
+async function registerLocalProfile() {
+  const name = regNameInput.value.trim();
+  const room = regRoomInput.value.trim().toLowerCase();
+  const bio = regBioInput.value.trim().slice(0, 80);
+  const password = regPasswordInput.value;
+  if (name.length < 2 || name.length > 30) {
+    registerStatusEl.textContent = 'Nome do cadastro: 2 a 30 letras.';
+    return;
+  }
+  if (!/^[a-z0-9-]{2,30}$/.test(room)) {
+    registerStatusEl.textContent = 'Sala favorita: 2 a 30 letras minúsculas, números ou hífen.';
+    return;
+  }
+  const profiles = loadLocalProfiles();
+  if (profiles.some((p) => p.name.toLowerCase() === name.toLowerCase())) {
+    registerStatusEl.textContent = `Já existe cadastro local “${name}” neste navegador.`;
+    return;
+  }
+  const profile = { name, room, bio, createdAt: new Date().toISOString() };
+  if (password) {
+    if (!crypto.subtle) {
+      registerStatusEl.textContent = 'Este navegador não oferece hash seguro aqui; cadastre sem senha da demo.';
+      return;
+    }
+    profile.salt = randomSalt();
+    profile.hash = await hashPassword(password, profile.salt);
+  }
+  profiles.push(profile);
+  try {
+    saveLocalProfiles(profiles);
+  } catch {
+    registerStatusEl.textContent = 'Não consegui salvar neste navegador (armazenamento indisponível).';
+    return;
+  }
+  regPasswordInput.value = '';
+  registerStatusEl.textContent = `Cadastro local “${name}” criado neste navegador${profile.hash ? ' com senha da demo guardada só como hash' : ' sem senha'}. Clique em Entrar no card dele.`;
+  renderLocalProfiles();
 }
 
 function historyKey(room) { return `chat-demo-historico:${room}`; }
@@ -269,7 +532,10 @@ function handleEvent(data) {
   if (data.type === 'presence' && validText(data.name, 30)) {
     const isNew = !peers.has(data.from);
     peers.set(data.from, { name: data.name, seenAt: Date.now() });
-    if (isNew) addSystem(`${data.name} entrou na sala ${myRoom}.`);
+    if (isNew) {
+      addSystem(`${data.name} entrou na sala ${myRoom}.`);
+      alertUser('Alguém entrou no chat', `${data.name} entrou na sala ${myRoom} (outra aba deste navegador).`);
+    }
     renderOnline();
   } else if (data.type === 'leave' && validText(data.name, 30)) {
     peers.delete(data.from);
@@ -278,6 +544,7 @@ function handleEvent(data) {
   } else if (data.type === 'message' && validText(data.name, 30) && validText(data.text, 500)) {
     addMessage(data);
     saveToHistory(myRoom, data);
+    alertUser(`Mensagem na sala ${myRoom}`, `${data.name}: ${data.text.slice(0, 120)}`);
   }
 }
 
@@ -316,6 +583,7 @@ function join() {
   renderOnline();
   renderSimulatedPresence(room);
   renderProfiles();
+  renderLocalProfiles();
   setStatus(`Na sala “${room}” como ${name} (demo entre abas deste navegador; perfis de teste são fictícios).`);
   setComposerEnabled(true);
   announce('presence');
@@ -352,5 +620,24 @@ roomInput.addEventListener('input', () => {
 });
 window.addEventListener('beforeunload', () => announce('leave'));
 
+registerButton.addEventListener('click', registerLocalProfile);
+alertVisualInput.addEventListener('change', saveAlertSettings);
+alertSoundInput.addEventListener('change', () => {
+  saveAlertSettings();
+  if (alertSoundInput.checked) playAlertSound();
+});
+alertNotifyButton.addEventListener('click', async () => {
+  if (typeof Notification === 'undefined') { updateAlertStatus(); return; }
+  try { await Notification.requestPermission(); } catch { /* usuário decide */ }
+  updateAlertStatus();
+  if (Notification.permission === 'granted') {
+    alertUser('Alertas ativados', 'Vou avisar quando alguém usar o chat neste navegador.');
+  }
+});
+
+loadAlertSettings();
+updateAlertStatus();
 renderProfiles();
+renderLocalProfiles();
 previewRoom(roomInput.value.trim().toLowerCase() || 'geral');
+startRoomMonitors();
