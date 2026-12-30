@@ -25,6 +25,21 @@
 <main>
   <section aria-labelledby="produtos-titulo">
     <h2 id="produtos-titulo">Produtos</h2>
+    <div class="filters">
+      <label for="search">Buscar produto
+        <input id="search" type="search" placeholder="Ex.: teclado, livro, caneca" autocomplete="off">
+      </label>
+      <label for="category">Categoria
+        <select id="category">
+          <option>Todas</option>
+          <option>Setup</option>
+          <option>Papelaria</option>
+          <option>Livros</option>
+          <option>Acessórios</option>
+        </select>
+      </label>
+    </div>
+    <p id="count" role="status" aria-live="polite"></p>
     <div id="products" class="grid"></div>
   </section>
   <aside aria-labelledby="carrinho-titulo">
