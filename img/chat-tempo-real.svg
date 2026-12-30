@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" role="img" aria-labelledby="t d"><title id="t">Chat em tempo real</title><desc id="d">Janela de chat com salas, balões de mensagem e usuários online</desc>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F97316"/><stop offset="1" stop-color="#DC2626"/></linearGradient></defs>
+<rect width="800" height="450" fill="#17131F"/>
+<circle cx="650" cy="60" r="190" fill="#F97316" opacity=".12"/>
+<rect x="90" y="55" width="620" height="340" rx="26" fill="#201C28" stroke="#3A2E4D" stroke-width="3"/>
+<rect x="90" y="55" width="180" height="340" rx="26" fill="#17131F"/>
+<rect x="244" y="55" width="26" height="340" fill="#17131F"/>
+<line x1="270" y1="55" x2="270" y2="395" stroke="#3A2E4D" stroke-width="3"/>
+<text x="120" y="105" fill="#F5F1EA" font-family="sans-serif" font-size="22" font-weight="700">Salas</text>
+<g font-family="sans-serif" font-size="19">
+<rect x="112" y="126" width="136" height="42" rx="12" fill="url(#g)"/><text x="128" y="154" fill="#fff" font-weight="700"># geral</text>
+<text x="128" y="202" fill="#B8B0C4"># dados</text>
+<text x="128" y="244" fill="#B8B0C4"># java</text>
+<text x="128" y="286" fill="#B8B0C4"># estudos</text>
+</g>
+<g font-family="sans-serif" font-size="17" fill="#B8B0C4">
+<circle cx="126" cy="338" r="7" fill="#22C55E"/><text x="144" y="344">Paulo</text>
+<circle cx="126" cy="368" r="7" fill="#22C55E"/><text x="144" y="374">Rose</text>
+</g>
+<g font-family="sans-serif" font-size="19">
+<rect x="305" y="92" width="300" height="64" rx="18" fill="#17131F" stroke="#3A2E4D" stroke-width="2"/>
+<text x="328" y="120" fill="#F97316" font-weight="700" font-size="16">Paulo</text>
+<text x="328" y="145" fill="#F5F1EA">Mensagem chegou na hora ⚡</text>
+<rect x="390" y="178" width="285" height="64" rx="18" fill="url(#g)"/>
+<text x="413" y="206" fill="#fff" font-weight="700" font-size="16">Rose</text>
+<text x="413" y="231" fill="#fff">Sem recarregar a página</text>
+<rect x="305" y="264" width="250" height="64" rx="18" fill="#17131F" stroke="#3A2E4D" stroke-width="2"/>
+<text x="328" y="292" fill="#F97316" font-weight="700" font-size="16">Paulo</text>
+<text x="328" y="317" fill="#F5F1EA">Sala isolada, online ao vivo</text>
+</g>
+<rect x="305" y="348" width="370" height="34" rx="17" fill="#17131F" stroke="#3A2E4D" stroke-width="2"/>
+<circle cx="655" cy="365" r="24" fill="url(#g)"/>
+<path d="M646 365h16M655 356v18" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+<text x="770" y="432" text-anchor="end" fill="#B8B0C4" opacity=".55" font-family="sans-serif" font-size="15">oguro</text>
+</svg>
