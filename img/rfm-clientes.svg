@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" font-family="system-ui,sans-serif">
+<rect width="800" height="450" fill="#17131F"/>
+<text x="40" y="58" font-size="30" font-weight="800" fill="#F5F1EA">RFM · quem vale reativar?</text>
+<text x="40" y="92" font-size="17" fill="#B8B0C4">93.357 clientes · recompra de só 3,00%</text>
+<g font-size="16" fill="#B8B0C4">
+<text x="40" y="150">Em risco valiosos</text><rect x="40" y="160" width="520" height="24" rx="6" fill="#DC2626"/><text x="572" y="178" fill="#F5F1EA" font-weight="700">29,24% da receita</text>
+<text x="40" y="228">Regulares</text><rect x="40" y="238" width="408" height="24" rx="6" fill="#F97316"/><text x="460" y="256" fill="#F5F1EA">22,90%</text>
+<text x="40" y="306">Novos</text><rect x="40" y="316" width="340" height="24" rx="6" fill="#F59E0B"/><text x="392" y="334" fill="#F5F1EA">19,12%</text>
+</g>
+<text x="760" y="428" font-size="12" fill="#8f86a3" text-anchor="end">oguro</text>
+</svg>

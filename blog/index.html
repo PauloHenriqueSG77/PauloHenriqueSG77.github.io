@@ -27,6 +27,7 @@ footer{padding:32px 0 48px;text-align:center;color:var(--muted);position:relativ
 </div></header>
 <main><div class="wrap">
 <nav><strong>Posts</strong><ul>
+<li><a href="#rfm-97-compra-uma-vez-so-quem-vale-reativar">RFM: 97% compra uma vez só — quem vale reativar?</a></li>
 <li><a href="#webhook-idempotente-processar-uma-vez-so-mesmo-com-reenvio">Webhook idempotente: processar uma vez só, mesmo com reenvio</a></li>
 <li><a href="#blog-no-ar-site-publico-painel-local">Blog no ar: site público, painel local</a></li>
 <li><a href="#meus-criterios-codigo-limpo-e-seguranca">Meus critérios: código limpo e segurança</a></li>
@@ -39,6 +40,13 @@ footer{padding:32px 0 48px;text-align:center;color:var(--muted);position:relativ
 <li><a href="#operacao-olist-atrasos-receita-e-avaliacoes">Operação Olist: atrasos, receita e avaliações</a></li>
 <li><a href="#bem-vindo-ao-meu-blog">Bem-vindo ao meu blog</a></li>
 </ul></nav>
+<article class="card" id="rfm-97-compra-uma-vez-so-quem-vale-reativar">
+<h2>RFM: 97% compra uma vez só — quem vale reativar?</h2>
+<p>Segmentei os clientes da Olist por recência, frequência e valor (RFM), conferindo os mesmos totais em SQL e Pandas: 96.477 pedidos entregues com pagamento, 93.357 clientes únicos e R$ 15.422.461,77 de receita, com referência em 30/08/2018.</p>
+<p>O número que muda a conversa: só 2.801 clientes (3,00%) compraram mais de uma vez. E a maior fatia da receita, 29,24%, está no segmento Em risco valiosos: 14.535 clientes que gastavam bem (ticket médio de R$ 310,26) e estão há 393 dias sem comprar, em média. Reativar quem já provou valor vem antes de caçar cliente novo.</p>
+<p>Do outro lado, 18.051 clientes Novos (recência média de 45 dias) seguram 19,12% da receita: se esfriarem, viram o próximo &quot;em risco&quot;. Os Campeões são só 989, com o maior ticket, R$ 371,84.</p>
+<p>Limites honestos: com 97% de compra única, a frequência quase não separa ninguém; o dataset é de 2016 a 2018, então é estudo de método, não campanha real; e um pedido entregue sem pagamento ficou fora do recorte. Agrupar por customer_unique_id, e não por customer_id, foi o detalhe que fez a recompra aparecer.</p>
+</article>
 <article class="card" id="webhook-idempotente-processar-uma-vez-so-mesmo-com-reenvio">
 <h2>Webhook idempotente: processar uma vez só, mesmo com reenvio</h2>
 <p>Gateway de pagamento reenvia webhook quando a resposta demora. Se o receptor processa de novo, o mesmo pedido pago baixa estoque duas vezes.</p>
