@@ -234,3 +234,65 @@ el('info-close').addEventListener('click', () => infoDialog.close());
 infoDialog.addEventListener('click', (event) => {
   if (event.target === infoDialog) infoDialog.close();
 });
+
+// Ano Novo: fogos/confete leves no fundo. Respeita reduced motion e pausa com a aba oculta.
+(function celebration() {
+  const canvas = el('celebration');
+  if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const ctx = canvas.getContext('2d');
+  const colors = ['#F97316', '#DC2626', '#FACC15', '#A78BFA', '#34D399'];
+  let particles = [];
+  let rockets = [];
+  let running = true;
+  function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+  function launch() {
+    rockets.push({
+      x: canvas.width * (0.15 + Math.random() * 0.7),
+      y: canvas.height,
+      vy: -(canvas.height * 0.011 + Math.random() * 3),
+      targetY: canvas.height * (0.15 + Math.random() * 0.3),
+      color: colors[Math.floor(Math.random() * colors.length)],
+    });
+  }
+  function burst(r) {
+    for (let i = 0; i < 36; i += 1) {
+      const angle = (Math.PI * 2 * i) / 36 + Math.random() * 0.15;
+      const speed = 1.4 + Math.random() * 2.6;
+      particles.push({
+        x: r.x, y: r.y,
+        vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+        life: 1, decay: 0.008 + Math.random() * 0.008,
+        size: 1.6 + Math.random() * 1.8, color: r.color,
+      });
+    }
+  }
+  let lastLaunch = 0;
+  function frame(now) {
+    if (!running) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (now - lastLaunch > 1600 && rockets.length < 2) { launch(); lastLaunch = now; }
+    rockets = rockets.filter((r) => {
+      r.y += r.vy;
+      ctx.globalAlpha = 0.9; ctx.fillStyle = r.color;
+      ctx.beginPath(); ctx.arc(r.x, r.y, 2, 0, Math.PI * 2); ctx.fill();
+      if (r.y <= r.targetY) { burst(r); return false; }
+      return true;
+    });
+    particles = particles.filter((p) => {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.035; p.life -= p.decay;
+      if (p.life <= 0) return false;
+      ctx.globalAlpha = Math.max(0, p.life) * 0.85; ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+      return true;
+    });
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(frame);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { running = false; }
+    else if (!running) { running = true; requestAnimationFrame(frame); }
+  });
+  requestAnimationFrame(frame);
+})();
