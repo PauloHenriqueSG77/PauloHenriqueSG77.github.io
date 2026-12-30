@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Um jogo para você 💛</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,#fff5f7,#ffe3ec 55%,#ffd6e0);color:#5b2333;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:14px}
+  h1{font-size:1.5rem;margin:6px 0 2px;text-align:center}
+  .sub{opacity:.75;font-size:.92rem;text-align:center;margin-bottom:10px}
+  #hud{display:flex;gap:10px;align-items:center;background:#ffffffcc;border-radius:999px;padding:7px 16px;font-weight:600;box-shadow:0 2px 10px #0001;margin-bottom:10px}
+  #stage{position:relative;width:min(94vw,460px);height:min(62dvh,520px);background:linear-gradient(180deg,#bde0fe 0%,#e8f6ff 55%,#c8f2c0 55%,#a7e8a0 100%);border-radius:22px;overflow:hidden;box-shadow:0 10px 30px #0002;touch-action:none}
+  .cap{position:absolute;top:10px;left:0;right:0;text-align:center;font-weight:700;text-shadow:0 1px 0 #fff9;padding:0 12px}
+  .item{position:absolute;font-size:30px;transform:translate(-50%,-50%);transition:opacity .25s;filter:drop-shadow(0 2px 2px #0003)}
+  #hero{position:absolute;font-size:42px;transform:translate(-50%,-85%);transition:left .12s linear,top .12s linear;filter:drop-shadow(0 3px 3px #0004);z-index:3}
+  #goal{position:absolute;font-size:44px;transform:translate(-50%,-85%);z-index:2}
+  #msg{min-height:52px;width:min(94vw,460px);text-align:center;font-size:1.02rem;margin:10px 0 4px;line-height:1.35}
+  .pad{display:grid;grid-template-columns:64px 64px 64px;grid-template-rows:56px 56px;gap:6px;justify-content:center;margin-top:4px}
+  .pad button{font-size:24px;border:0;border-radius:16px;background:#fff;box-shadow:0 3px 10px #0002;cursor:pointer}
+  .pad button:active{background:#ffd6e0}
+  #up{grid-column:2}#left{grid-column:1;grid-row:2}#down{grid-column:2;grid-row:2}#right{grid-column:3;grid-row:2}
+  .card{width:min(94vw,460px);background:#fff;border-radius:22px;padding:22px;box-shadow:0 10px 30px #0002;text-align:center}
+  .card button{display:block;width:100%;margin:9px 0;padding:13px;border:0;border-radius:14px;background:#fff0f3;font-size:1rem;cursor:pointer;color:#5b2333}
+  .card button:active{background:#ffd6e0}
+  .primary{background:#e75480!important;color:#fff!important;font-weight:700}
+  .photo{width:100%;border-radius:16px;margin:10px 0;display:none}
+  .letter{text-align:left;white-space:pre-wrap;line-height:1.55;background:#fff8ec;border-radius:16px;padding:18px;margin-top:12px}
+  .hidden{display:none!important}
+  .foot{opacity:.55;font-size:.8rem;margin-top:14px}
+</style>
+</head>
+<body>
+<h1 id="title"></h1>
+<div class="sub" id="subtitle"></div>
+<div id="hud">❤️ <span id="hearts">0</span> &nbsp;·&nbsp; Capítulo <span id="chap">1</span>/<span id="chapTotal"></span></div>
+
+<div id="game">
+  <div id="stage"><div class="cap" id="capTitle"></div><div id="goal"></div><div id="hero">🧑</div></div>
+  <div id="msg"></div>
+  <div class="pad">
+    <button id="up" aria-label="cima">▲</button>
+    <button id="left" aria-label="esquerda">◀</button>
+    <button id="down" aria-label="baixo">▼</button>
+    <button id="right" aria-label="direita">▶</button>
+  </div>
+  <p class="sub">Toque nas setas, arraste no cenário ou use o teclado.<br>Colete os corações e chegue até a porta 💛</p>
+</div>
+
+<div id="quiz" class="card hidden">
+  <h2 id="quizQ"></h2>
+  <div id="quizOpts"></div>
+  <p id="quizMsg"></p>
+</div>
+
+<div id="final" class="card hidden">
+  <div style="font-size:52px">💌</div>
+  <h2 id="finalTitle"></h2>
+  <p id="finalText"></p>
+  <img class="photo" id="finalPhoto" alt="Foto do casal">
+  <div class="letter" id="letter"></div>
+  <button class="primary" onclick="location.reload()">Jogar de novo ↺</button>
+</div>
+<div class="foot">feito com carinho · oguro</div>
+
+<script>
+/* ============================================================
+   ✏️  EDITE AQUI, PAULO — é só trocar os textos entre aspas.
+   Não inventei história nenhuma: preencha com a de vocês.
+   Para foto: coloque o arquivo foto.jpg nesta mesma pasta e
+   troque fotoFinal para "foto.jpg".
+   ============================================================ */
+const CONFIG = {
+  titulo: "Um jogo para você, Rose 💛",
+  subtitulo: "Colete os corações e chegue até o fim… tem uma carta esperando.",
+  fotoFinal: "",               // ex.: "foto.jpg"
+  capitulos: [
+    { nome:"Capítulo 1 — O começo",
+      texto:"[Edite: conte aqui, em 1 ou 2 frases, como vocês se conheceram.]",
+      cenario:"🌳", porta:"🚪" },
+    { nome:"Capítulo 2 — Um dia especial",
+      texto:"[Edite: conte um passeio ou dia que vocês nunca esquecem.]",
+      cenario:"☕", porta:"🚪" },
+    { nome:"Capítulo 3 — Dia 2",
+      texto:"Todo dia 2 é nosso dia. E 2 de abril é o nosso aniversário. 💛",
+      cenario:"🎂", porta:"💌" },
+  ],
+  quiz: [
+    { pergunta:"[Edite: uma pergunta que só ela sabe responder?]",
+      opcoes:["[opção certa]","[opção errada 1]","[opção errada 2]"], certa:0,
+      acerto:"Isso! Você lembra de tudo. 💛", erro:"Quase! Tenta de novo, amor." },
+    { pergunta:"Qual é o nosso dia, todo mês?",
+      opcoes:["Dia 2","Dia 15","Dia 30"], certa:0,
+      acerto:"Dia 2, sempre. 💛", erro:"Não é esse… pensa bem." },
+  ],
+  finalTitulo:"Você chegou até aqui 💛",
+  finalTexto:"[Edite: uma frase antes da carta.]",
+  carta:`[Edite esta carta, Paulo. Escreva do seu jeito.]
+
+Rose,
+
+...
+
+Com amor,
+Paulo`
+};
+/* ================= fim da parte editável ================= */
+
+const $=id=>document.getElementById(id);
+$("title").textContent=CONFIG.titulo;
+$("subtitle").textContent=CONFIG.subtitulo;
+$("chapTotal").textContent=CONFIG.capitulos.length;
+
+let chap=0, hearts=0, pos={x:12,y:82}, items=[], quizIdx=0;
+const stage=$("stage"), hero=$("hero"), goal=$("goal");
+
+function startChapter(){
+  const c=CONFIG.capitulos[chap];
+  $("chap").textContent=chap+1;
+  $("capTitle").textContent=c.nome;
+  $("msg").textContent=c.texto;
+  pos={x:12,y:82};
+  items=[];
+  stage.querySelectorAll(".item,.deco").forEach(e=>e.remove());
+  for(let i=0;i<5;i++){
+    const it={x:18+Math.random()*68,y:30+Math.random()*55,taken:false,el:document.createElement("div")};
+    it.el.className="item"; it.el.textContent=i%2?"💌":"❤️";
+    it.el.style.left=it.x+"%"; it.el.style.top=it.y+"%";
+    stage.appendChild(it.el); items.push(it);
+  }
+  for(let i=0;i<4;i++){
+    const d=document.createElement("div"); d.className="item deco";
+    d.textContent=c.cenario; d.style.left=(10+i*26)+"%"; d.style.top=(62+((i%2)*16))+"%"; d.style.opacity=.8;
+    stage.appendChild(d);
+  }
+  goal.textContent=c.porta; goal.style.left="88%"; goal.style.top="26%";
+  draw();
+}
+function draw(){
+  hero.style.left=pos.x+"%"; hero.style.top=pos.y+"%";
+  $("hearts").textContent=hearts;
+}
+function move(dx,dy){
+  pos.x=Math.min(95,Math.max(5,pos.x+dx));
+  pos.y=Math.min(94,Math.max(18,pos.y+dy));
+  items.forEach(it=>{
+    if(!it.taken && Math.hypot(it.x-pos.x,it.y-pos.y)<8){
+      it.taken=true; it.el.style.opacity=0; hearts++;
+      $("msg").textContent = it.el.textContent==="💌" ? "Uma cartinha! 💌" : "Um coração coletado! ❤️";
+    }
+  });
+  draw();
+  if(Math.hypot(88-pos.x,26-pos.y)<9){
+    chap++;
+    if(chap<CONFIG.capitulos.length) startChapter();
+    else startQuiz();
+  }
+}
+const STEP=6;
+$("up").onclick=()=>move(0,-STEP); $("down").onclick=()=>move(0,STEP);
+$("left").onclick=()=>move(-STEP,0); $("right").onclick=()=>move(STEP,0);
+addEventListener("keydown",e=>{
+  const k={ArrowUp:[0,-STEP],ArrowDown:[0,STEP],ArrowLeft:[-STEP,0],ArrowRight:[STEP,0],
+           w:[0,-STEP],s:[0,STEP],a:[-STEP,0],d:[STEP,0]}[e.key];
+  if(k){e.preventDefault();move(k[0],k[1]);}
+});
+let drag=null;
+stage.addEventListener("pointerdown",e=>drag={x:e.clientX,y:e.clientY});
+stage.addEventListener("pointermove",e=>{
+  if(!drag)return;
+  const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+  if(Math.hypot(dx,dy)>26){ move(Math.sign(dx)*STEP*(Math.abs(dx)>Math.abs(dy)?1:0),
+                                 Math.sign(dy)*STEP*(Math.abs(dy)>=Math.abs(dx)?1:0));
+    drag={x:e.clientX,y:e.clientY}; }
+});
+addEventListener("pointerup",()=>drag=null);
+
+function startQuiz(){
+  $("game").classList.add("hidden"); $("quiz").classList.remove("hidden");
+  showQuiz();
+}
+function showQuiz(){
+  const q=CONFIG.quiz[quizIdx];
+  $("quizQ").textContent=q.pergunta; $("quizMsg").textContent="";
+  const box=$("quizOpts"); box.innerHTML="";
+  q.opcoes.forEach((op,i)=>{
+    const b=document.createElement("button"); b.textContent=op;
+    b.onclick=()=>{
+      if(i===q.certa){ hearts++; draw(); $("quizMsg").textContent=q.acerto;
+        setTimeout(()=>{ quizIdx++; quizIdx<CONFIG.quiz.length?showQuiz():showFinal(); },1100);
+      } else $("quizMsg").textContent=q.erro;
+    };
+    box.appendChild(b);
+  });
+}
+function showFinal(){
+  $("quiz").classList.add("hidden"); $("final").classList.remove("hidden");
+  $("finalTitle").textContent=CONFIG.finalTitulo;
+  $("finalText").textContent=CONFIG.finalTexto;
+  $("letter").textContent=CONFIG.carta;
+  if(CONFIG.fotoFinal){ const p=$("finalPhoto"); p.src=CONFIG.fotoFinal; p.style.display="block"; }
+}
+startChapter();
+</script>
+</body>
+</html>
