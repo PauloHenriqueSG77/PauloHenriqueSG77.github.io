@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blog — Paulo Henrique ツ</title>
+<meta name="description" content="Blog de Paulo Henrique: projetos de dados e programação, o que fiz, o que errei e o que aprendi.">
+<style>
+:root{color-scheme:dark;--bg:#100E14;--card:#201C28;--text:#F5F1EA;--muted:#B8B0C4;--orange:#F97316;--red:#DC2626;--line:#3A2E4D}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.65}
+.wrap{max-width:820px;margin:0 auto;padding:0 20px}
+header{padding:56px 0 24px;text-align:center}
+h1{font-size:clamp(2.2rem,6vw,3.4rem);margin:0}h1 span{color:var(--orange)}
+.sub{color:var(--muted)}a{color:var(--orange)}
+nav{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 28px;margin:24px 0}
+nav li{margin:6px 0}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px;margin:20px 0}
+.card h2{margin-top:0}.card p{color:var(--muted)}
+footer{padding:32px 0 48px;text-align:center;color:var(--muted);position:relative}
+.oguro{position:absolute;right:20px;bottom:10px;font-size:11px;opacity:.45}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Blog <span>ツ</span></h1>
+<p class="sub">Paulo Henrique — projetos, erros e aprendizados, um de cada vez.</p>
+<p><a href="../">Portfólio</a> · <a href="https://github.com/PauloHenriqueSG77/blog-painel">Código no GitHub</a></p>
+</div></header>
+<main><div class="wrap">
+<nav><strong>Posts</strong><ul>
+<li><a href="#blog-no-ar-site-publico-painel-local">Blog no ar: site público, painel local</a></li>
+<li><a href="#meus-criterios-codigo-limpo-e-seguranca">Meus critérios: código limpo e segurança</a></li>
+<li><a href="#loja-virtual-com-estoque-que-nunca-fica-negativo">Loja virtual com estoque que nunca fica negativo</a></li>
+<li><a href="#meu-portfolio-no-ar">Meu portfólio no ar</a></li>
+<li><a href="#chat-em-tempo-real-com-salas">Chat em tempo real com salas</a></li>
+<li><a href="#spring-boot-o-comentario-que-corrigiu-meu-projeto">Spring Boot: o comentário que corrigiu meu projeto</a></li>
+<li><a href="#oguro-netwatch-seguranca-da-minha-rede-de-casa">Oguro NetWatch: segurança da minha rede de casa</a></li>
+<li><a href="#controle-de-estoque-em-java-meu-almoxarifado-virando-codigo">Controle de estoque em Java: meu almoxarifado virando código</a></li>
+<li><a href="#operacao-olist-atrasos-receita-e-avaliacoes">Operação Olist: atrasos, receita e avaliações</a></li>
+<li><a href="#bem-vindo-ao-meu-blog">Bem-vindo ao meu blog</a></li>
+</ul></nav>
+<article class="card" id="blog-no-ar-site-publico-painel-local">
+<h2>Blog no ar: site público, painel local</h2>
+<p>O blog agora tem endereço público funcionando: paulohenriquesg77.github.io/blog/. Os posts são gerados como página estática e hospedados de graça no GitHub Pages, sem cartão e sem servidor ligado cobrando por hora.</p>
+<p>O painel administrativo continua local, com login, SQLite e upload validado. Essa separação é de propósito: o público lê os posts, mas nenhuma tela de login nem senha de demonstração fica exposta na internet.</p>
+<p>Limite honesto: publicar post novo exige gerar a página estática de novo. Para o meu momento, é a troca certa: custo zero, superfície de ataque menor e conteúdo no ar.</p>
+</article>
+<article class="card" id="meus-criterios-codigo-limpo-e-seguranca">
+<h2>Meus critérios: código limpo e segurança</h2>
+<p>Dois critérios fundamentais em todos os meus projetos.</p>
+<p>Código limpo: nome que explica, função pequena fazendo uma coisa, erro claro, teste antes de publicar e checklist antes de cada commit.</p>
+<p>Segurança: nenhum secret no frontend, entrada sempre validada, consulta parametrizada contra SQL Injection, saída escapada contra XSS, permissão conferida contra IDOR, senha só com hash forte, limite contra abuso de requisições, rota administrativa protegida e mensagem de erro que não vaza dado interno.</p>
+<p>Projeto bonito com vazamento não vale nada.</p>
+<p>Desde 30/12/2026, o README de cada projeto meu explica esses parâmetros e marca o que não se aplica àquele projeto, sem afirmar proteção que ele não tem. Regra permanente, inclusive nos próximos.</p>
+</article>
+<article class="card" id="loja-virtual-com-estoque-que-nunca-fica-negativo">
+<h2>Loja virtual com estoque que nunca fica negativo</h2>
+<p>Catálogo, carrinho, checkout com pagamento de teste simulado e pedidos. Nenhum cartão real: só tokens de teste aprovado e recusado.</p>
+<p>A regra central veio do almoxarifado e do projeto Spring Boot: baixar estoque com UPDATE atômico conferindo saldo na mesma operação. Vinte compras simultâneas disputando cinco unidades resultam em cinco pedidos e estoque zero, nunca negativo. Pedido só abre com token do comprador, contra IDOR. Testes 7/7.</p>
+</article>
+<article class="card" id="meu-portfolio-no-ar">
+<h2>Meu portfólio no ar</h2>
+<p>Reuni os projetos em um site: análise Olist, estoque em Java, NetWatch, API Spring Boot e chat em tempo real, cada um com link para o código.</p>
+<p>A regra que sigo: um projeto de cada vez, terminado, testado e conferido antes de publicar. Qualidade antes de quantidade.</p>
+</article>
+<article class="card" id="chat-em-tempo-real-com-salas">
+<h2>Chat em tempo real com salas</h2>
+<p>Conversa sem recarregar a página: salas isoladas, quem está online ao vivo e histórico recente ao entrar. Node.js só com módulos nativos, WebSocket próprio, 8 testes passando.</p>
+<p>Segurança no desenho: validação de entrada, XSS escapado e limite contra flood. Sem login ainda: apelido não é identidade, e isso está escrito no README.</p>
+</article>
+<article class="card" id="spring-boot-o-comentario-que-corrigiu-meu-projeto">
+<h2>Spring Boot: o comentário que corrigiu meu projeto</h2>
+<p>Publiquei uma API de estoque em Java 21 e Spring Boot 3 e recebi comentários apontando um problema real: duas saídas simultâneas podiam deixar o saldo negativo.</p>
+<p>Corrigi com UPDATE atômico no banco, resposta 409 quando não há saldo sem gravar movimento, histórico de movimentos e teste de concorrência com 20 saídas simultâneas. Testes 7/7. Deploy na AWS ainda não feito: preparado, sem gastar nuvem à toa.</p>
+</article>
+<article class="card" id="oguro-netwatch-seguranca-da-minha-rede-de-casa">
+<h2>Oguro NetWatch: segurança da minha rede de casa</h2>
+<p>Scanner encontra aparelhos e portas da minha rede local, monitor guarda o retrato e alerta mudanças, e analisador lê as conexões ativas. Três módulos em um comando só, 11 testes passando.</p>
+<p>Limite honesto e documentado: só a minha própria rede. Ferramenta de estudo, não de invasão.</p>
+</article>
+<article class="card" id="controle-de-estoque-em-java-meu-almoxarifado-virando-codigo">
+<h2>Controle de estoque em Java: meu almoxarifado virando código</h2>
+<p>Trabalho com almoxarifado, então meu primeiro projeto Java foi controle de estoque: cadastro de produtos, entrada e saída sem deixar o estoque ficar negativo, alerta de estoque baixo, menu no terminal e persistência em SQLite.</p>
+<p>23 testes automatizados passando. Regra de negócio que eu já conhecia da operação, agora escrita e testada em código.</p>
+</article>
+<article class="card" id="operacao-olist-atrasos-receita-e-avaliacoes">
+<h2>Operação Olist: atrasos, receita e avaliações</h2>
+<p>Projeto integrado de análise de dados com Pandas, SQL, Power BI e Excel, conferindo os mesmos números nas quatro ferramentas.</p>
+<p>Foram 96.470 pedidos entregues, taxa de atraso de 6,77% e avaliação média de 4,29 quando entrega no prazo contra 2,27 quando atrasa. O atraso se concentra no Nordeste. Estudo em formação, sem senioridade: o valor aqui é conferir número em mais de uma ferramenta antes de publicar.</p>
+</article>
+<article class="card" id="bem-vindo-ao-meu-blog">
+<h2>Bem-vindo ao meu blog</h2>
+<p>Este blog faz parte do meu portfólio. Os posts são públicos; escrever, editar e excluir só pelo painel, com login.</p>
+<p>Estou em transição para tecnologia, estudando e construindo um projeto de cada vez, terminado e conferido. Aqui conto o que fiz, o que errei e o que aprendi.</p>
+</article>
+</div></main>
+<footer><div class="wrap">
+<p>Página pública estática. O painel de escrita roda só local, sem login exposto.</p>
+<span class="oguro">oguro</span>
+</div></footer>
+</body>
+</html>
